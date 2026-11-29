@@ -102,3 +102,42 @@ test('GET /api/applications returns 400 for an invalid status', async () => {
   const body = await res.json();
   assert.match(body.error, /status must be one of/);
 });
+
+function updateApplication(id, body) {
+  return fetch(`${baseUrl}/api/applications/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+test('PATCH /api/applications/:id updates the status', async () => {
+  const created = await (await createApplication({ company: 'Acme', position: 'Dev' })).json();
+
+  const res = await updateApplication(created.id, { status: 'interview' });
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.id, created.id);
+  assert.equal(body.status, 'interview');
+  assert.equal(body.company, 'Acme');
+  assert.equal(body.position, 'Dev');
+});
+
+test('PATCH /api/applications/:id returns 400 for an invalid status', async () => {
+  const created = await (await createApplication({ company: 'Acme', position: 'Dev' })).json();
+
+  const res = await updateApplication(created.id, { status: 'hired' });
+
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.match(body.error, /status must be one of/);
+});
+
+test('PATCH /api/applications/:id returns 404 for an unknown id', async () => {
+  const res = await updateApplication(9999, { status: 'applied' });
+
+  assert.equal(res.status, 404);
+  const body = await res.json();
+  assert.match(body.error, /not found/);
+});
