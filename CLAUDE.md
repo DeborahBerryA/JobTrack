@@ -12,22 +12,45 @@ with generative AI.
 - **Database:** SQLite via `better-sqlite3`
 - **Frontend:** plain HTML + vanilla JavaScript (no framework)
 
+## Environment
+
+- **Development:** in the DevContainer (`.devcontainer/devcontainer.json`).
+- **Deployment:** with Docker (`Dockerfile`, `docker-compose.yml`).
+
 ## Commands (planned)
 
 - `npm start` — start the server
 - `npm run dev` — start the server with auto-reload for development
 - `npm test` — run the test suite
 
+## Working rules
+
+- **Plan first:** before writing code for a feature, explain the plan and
+  the files that will be touched, then wait for approval.
+- **Tests:** always run the whole suite (`npm test`), never a single test
+  file. Never change a test just to make it pass: explain the cause of a
+  failure first, then fix the code (or the test, if the test is wrong).
+
 ## Conventions
 
-- Small commits, one feature per commit.
+- Small commits, one change per commit.
+- Commit messages follow
+  [Conventional Commits](https://www.conventionalcommits.org/):
+  `<type>: <description>`, with type `feat`, `fix`, `docs`, `refactor`,
+  `test` or `chore` (e.g. `feat: add status filter`).
 - English for all code, comments, and commit messages.
-- Never commit `.env` (or any secrets).
+- Never write secrets in code. `.env` is ignored by Git; `.env.example`
+  (with no real values) is versioned.
 
 ## Git workflow
 
-- Work on the `develop` branch.
-- Never push directly to `main`; changes reach `main` through pull requests.
+- `main` is production; `develop` is integration.
+- Each feature goes in a `feature/<name>` branch created from `develop`.
+  Other work uses its type as prefix (e.g. `fix/<name>`, `docs/<name>`).
+- When validated, the branch is merged into `develop` with `--no-ff`.
+- A release is a merge of `develop` into `main`. Never push directly to
+  `main`.
+- Deployment is done from `main`.
 
 ## Agents and skills
 

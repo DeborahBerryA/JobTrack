@@ -574,6 +574,63 @@ fixed), commit on develop and push.
 
 ---
 
+## #11 — Workflow rules in CLAUDE.md
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Update CLAUDE.md so the working rules match this workflow:
+- Git: main is production, develop is integration. Each feature goes in a
+  feature/<name> branch created from develop, merged into develop with
+  --no-ff when validated. A release is a merge of develop into main, and
+  deployment is done from main.
+- Commits use the Conventional Commits format (feat, fix, docs, refactor,
+  test, chore).
+- Tests: always run the whole suite, and never change a test just to make
+  it pass; explain the cause of a failure before fixing it.
+- Before writing code for a feature, explain the plan and the files that
+  will be touched, then wait for my approval.
+- The development environment is a DevContainer and the app is deployed
+  with Docker.
+- Never write secrets in code; .env is ignored and .env.example is versioned.
+
+Keep the existing content, just integrate these rules without duplicates.
+Do this on a branch docs/workflow-rules created from develop, commit with
+a Conventional Commits message, merge it into develop with --no-ff and
+push develop. Add the next entry to prompts.md, and a note in the
+Difficulties section: the first steps were done directly on develop with
+non-conventional commits, and the workflow was aligned afterwards.
+```
+
+**Result:** Claude created the branch `docs/workflow-rules` from `develop` and
+updated `CLAUDE.md`: a new "Environment" section (DevContainer, Docker), a
+new "Working rules" section (plan and wait for approval, test rules), the
+Conventional Commits format in "Conventions", and a rewritten "Git
+workflow". The old rules were merged instead of repeated ("Never commit
+`.env`" became the secrets rule; "never push directly to `main`" stayed in
+the release rule). The change was committed as
+`docs: align CLAUDE.md with the project workflow`, this entry as a second
+`docs:` commit, then the branch was merged into `develop` with `--no-ff` and
+`develop` was pushed.
+
+**What worked / what was difficult:**
+
+- Worked: this was the first change made the "right" way: its own branch,
+  Conventional Commits messages and a `--no-ff` merge, which keeps the
+  branch visible in the history.
+- Choices Claude made on its own: since my branch name was
+  `docs/workflow-rules` and not `feature/...`, `CLAUDE.md` says other work
+  uses its type as prefix (`fix/<name>`, `docs/<name>`); "one feature per
+  commit" became "one change per commit", because features now have their
+  own branch; the "Commands (planned)" title was kept as it was.
+- The `docs/workflow-rules` branch was merged but not pushed or deleted:
+  only `develop` was pushed, as asked.
+- See Difficulties #10: the workflow was aligned after the first steps.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
@@ -635,3 +692,15 @@ fixed), commit on develop and push.
    worked.
    **Lesson:** I would restart Claude Code (or open a new session) after
    adding an agent or a skill, before trying to use it.
+
+10. **Workflow aligned afterwards.** The first steps (entries #1 to #10) were
+    done directly on `develop`, without feature branches, and with
+    non-conventional commit messages (e.g. `Add project skeleton with
+    Express server and SQLite setup` instead of `feat: add project
+    skeleton`). The workflow (feature branches, `--no-ff` merges,
+    Conventional Commits) was written into `CLAUDE.md` only in entry #11,
+    and is followed from then on. The old commits were not rewritten, to
+    keep the pushed history intact.
+    **Lesson:** I would write the full Git workflow and commit format in
+    `CLAUDE.md` at the very start, before the first feature, so the AI
+    follows it from the first commit.
