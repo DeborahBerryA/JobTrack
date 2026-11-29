@@ -392,6 +392,54 @@ database were deleted afterwards.
 
 ---
 
+## #8 — Refine the design (mockup v2)
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Update the frontend to match the new mockup in docs/mockup-v2.png, which
+refines the current design. Keep the same features, the same API and the
+same tests. Changes: inline SVG icons in the sidebar items and stat cards
+(no icon library), a footer at the bottom of the sidebar with "Your career
+companion." and "Version X" read from package.json, status badges with a
+small colored dot, and the edit and delete icon buttons as in the mockup.
+Run the app, run npm test, add the next entry to prompts.md, commit on
+develop and push.
+```
+
+**Result:** Claude read `docs/mockup-v2.png` and updated `public/`: outlined
+inline SVG icons (grid, briefcase, calendar in the sidebar; list, arrow,
+clock, check in the stat cards; plus, search, pencil, cross), a sidebar
+footer pinned to the bottom, larger dot badges, pill-shaped edit and delete
+buttons, a bolder title and larger avatars. It checked the result with
+headless Edge screenshots on a temporary server and database (port 3100),
+as in entry #7. `npm test` still passes 12/12.
+
+**What worked / what was difficult:**
+
+- Difficult: "Version X read from package.json" conflicts with "same API".
+  The browser can only load files from `public/`, so it cannot read
+  `package.json`. Claude added a `version` field to the existing `/health`
+  response (`{"status":"ok","version":"0.1.0"}`), which the page reads. It
+  is an addition only: no route or existing field changed, and the tests did
+  not need to change. This is the only backend change.
+- Note: the page shows "Version 0.1.0" because that is the version in
+  `package.json`; the mockup shows "Version 1.0". Changing the version in
+  `package.json` will update the footer.
+- Worked: the screenshot check found a real problem. At 375px the
+  "Interviews" item in the top bar was cut off; Claude tightened the nav
+  for very small screens and checked again at 375px and 340px.
+- Choices Claude made on its own: the sidebar footer is hidden on small
+  screens (where the sidebar becomes a top bar); the sidebar stays fixed
+  while the page scrolls; the status filter uses a custom chevron like the
+  mockup; avatar colors still depend on the company name, so they do not
+  exactly match the mockup's colors.
+- `docs/mockup-v2.png` is committed with this change.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped

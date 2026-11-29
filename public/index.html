@@ -13,21 +13,41 @@
         <span class="brand-logo" aria-hidden="true">J</span>
         <span class="brand-name">JobTrack<span class="brand-dot">.</span></span>
       </div>
+
       <p class="nav-label">Workspace</p>
       <nav class="nav" aria-label="Main">
         <a href="#overview" class="nav-item" data-view="overview">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+          </svg>
           <span>Overview</span>
         </a>
         <a href="#applications" class="nav-item" data-view="applications">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h6M5 8.5h6M5 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="13" rx="2"/>
+            <path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/>
+            <path d="M3 12.5h18"/>
+            <path d="M10.5 11.5v2.5h3v-2.5"/>
+          </svg>
           <span>Applications</span>
         </a>
         <a href="#interviews" class="nav-item" data-view="interviews">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2"/>
+            <path d="M8 3v4M16 3v4M3.5 10h17"/>
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>
+          </svg>
           <span>Interviews</span>
         </a>
       </nav>
+
+      <footer class="sidebar-footer">
+        <p class="sidebar-tagline">Your career companion.</p>
+        <p id="app-version" class="sidebar-version" hidden></p>
+      </footer>
     </aside>
 
     <main class="main">
@@ -37,7 +57,10 @@
           <h1 id="page-title">My applications</h1>
           <p id="page-subtitle" class="subtitle">Your next opportunity starts here.</p>
         </div>
-        <button type="button" id="new-button" class="button button-primary">+ New application</button>
+        <button type="button" id="new-button" class="button button-primary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          New application
+        </button>
       </header>
 
       <div id="error" class="alert" role="alert" hidden>
@@ -48,28 +71,32 @@
       <section id="stats" class="stats" aria-label="Statistics">
         <article class="stat-card">
           <span class="stat-icon stat-icon-total" aria-hidden="true">
-            <svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h6M5 8.5h6M5 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <svg class="icon" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="6" height="6" rx="1"/>
+              <rect x="4" y="14" width="6" height="6" rx="1"/>
+              <path d="M13.5 5.5H20M13.5 8.5H18M13.5 15.5H20M13.5 18.5H18"/>
+            </svg>
           </span>
           <p class="stat-value" id="stat-total">0</p>
           <p class="stat-label">Total applications</p>
         </article>
         <article class="stat-card">
           <span class="stat-icon stat-icon-applied" aria-hidden="true">
-            <svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6.5 17.5L17.5 6.5M8.5 6.5h9v9"/></svg>
           </span>
           <p class="stat-value" id="stat-applied">0</p>
           <p class="stat-label">Applied</p>
         </article>
         <article class="stat-card">
           <span class="stat-icon stat-icon-interview" aria-hidden="true">
-            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3h2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
           </span>
           <p class="stat-value" id="stat-interview">0</p>
           <p class="stat-label">Interviews</p>
         </article>
         <article class="stat-card">
           <span class="stat-icon stat-icon-offer" aria-hidden="true">
-            <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           </span>
           <p class="stat-value" id="stat-offer">0</p>
           <p class="stat-label">Offers</p>
@@ -89,7 +116,7 @@
         </div>
 
         <div class="search">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
           <input type="search" id="search" placeholder="Search applications..." aria-label="Search by company or position" autocomplete="off">
         </div>
 

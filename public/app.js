@@ -33,9 +33,9 @@ const VIEWS = {
 
 // Static icons (no user data)
 const ICONS = {
-  edit: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  delete: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  link: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V13H3V5h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  edit: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5l4 4L8.5 19.5 4 20l.5-4.5z"/><path d="M13.5 6.5l4 4"/></svg>',
+  delete: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  link: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M17 14v6H4V7h6"/></svg>',
 };
 
 const state = {
@@ -423,6 +423,20 @@ async function confirmDelete() {
   }
 }
 
+// ---------- Version (from package.json, through /health) ----------
+
+async function loadVersion() {
+  try {
+    const { version } = await api('/health');
+    if (!version) return;
+    const versionLine = $('app-version');
+    versionLine.textContent = `Version ${version}`;
+    versionLine.hidden = false;
+  } catch {
+    // The version is only informative: keep the line hidden
+  }
+}
+
 // ---------- Views ----------
 
 function viewFromHash() {
@@ -472,3 +486,4 @@ closeOnBackdrop(el.deleteDialog);
 
 state.view = viewFromHash();
 loadApplications();
+loadVersion();
