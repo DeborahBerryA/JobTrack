@@ -30,12 +30,12 @@ Also in the app: editing every field, search by company or position, 4 stat card
 **Requirements:** [Git](https://git-scm.com/) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Compose 2.24 or newer). Optional: VS Code with the Dev Containers extension. Without Docker you need Node.js 22.9+ and C/C++ build tools, because `better-sqlite3` compiles natively, so Docker is the recommended way.
 
 ```bash
-git clone -b develop https://github.com/DeborahBerryA/JobTrack.git
+git clone https://github.com/DeborahBerryA/JobTrack.git
 cd JobTrack
 docker compose up --build
 ```
 
-Open <http://localhost:3000> (health check: `/health`). Stop with `Ctrl+C`; `docker compose down -v` also deletes the data. Until the first release, the code is on `develop` (`main` has not received a release yet).
+Open <http://localhost:3000> (health check: `/health`). Stop with `Ctrl+C`; `docker compose down -v` also deletes the data.
 
 **Configuration:** copying `.env.example` to `.env` is optional, every variable has a default. `.env` is ignored by Git.
 
