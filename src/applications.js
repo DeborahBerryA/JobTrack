@@ -26,6 +26,13 @@ function isValidUrl(value) {
 
 const FIELDS = ['company', 'position', 'url', 'status', 'applied_date'];
 
+// Maximum lengths, in characters (counted after trimming)
+const MAX_LENGTH = { company: 100, position: 100, url: 2048 };
+
+function length(value) {
+  return Array.from(value).length; // counts emoji and accents as one character
+}
+
 // Returns { data } with cleaned values, or { error } with a message.
 // With { partial: true } (updates), only the fields present in body are
 // validated and returned; absent fields are left unchanged.
@@ -46,6 +53,8 @@ function validateApplication(body, { partial = false } = {}) {
     const value = body[field];
     if (typeof value !== 'string' || value.trim() === '') {
       errors.push(`${field} is required`);
+    } else if (length(value.trim()) > MAX_LENGTH[field]) {
+      errors.push(`${field} must be at most ${MAX_LENGTH[field]} characters`);
     } else {
       data[field] = value.trim();
     }
@@ -54,6 +63,8 @@ function validateApplication(body, { partial = false } = {}) {
   if (!skip('url')) {
     if (isEmpty(body.url)) {
       data.url = null;
+    } else if (typeof body.url === 'string' && length(body.url.trim()) > MAX_LENGTH.url) {
+      errors.push(`url must be at most ${MAX_LENGTH.url} characters`);
     } else if (typeof body.url !== 'string' || !isValidUrl(body.url.trim())) {
       errors.push('url must be a valid http or https URL');
     } else {

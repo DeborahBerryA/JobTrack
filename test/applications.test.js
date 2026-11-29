@@ -71,6 +71,36 @@ test('POST /api/applications returns 400 when company is missing', async () => {
   assert.match(body.error, /company is required/);
 });
 
+test('POST /api/applications returns 400 when company or position is too long', async () => {
+  const longCompany = await createApplication({ company: 'a'.repeat(101), position: 'Dev' });
+  assert.equal(longCompany.status, 400);
+  assert.match((await longCompany.json()).error, /company must be at most 100 characters/);
+
+  const longPosition = await createApplication({ company: 'Acme', position: 'p'.repeat(101) });
+  assert.equal(longPosition.status, 400);
+  assert.match((await longPosition.json()).error, /position must be at most 100 characters/);
+
+  const atLimit = await createApplication({ company: 'a'.repeat(100), position: 'p'.repeat(100) });
+  assert.equal(atLimit.status, 201);
+});
+
+test('POST /api/applications returns 400 when url is too long', async () => {
+  const url = `https://example.com/${'x'.repeat(2048)}`;
+  const res = await createApplication({ company: 'Acme', position: 'Dev', url });
+
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /url must be at most 2048 characters/);
+});
+
+test('PATCH /api/applications/:id applies the same length limits', async () => {
+  const created = await (await createApplication({ company: 'Acme', position: 'Dev' })).json();
+
+  const res = await updateApplication(created.id, { company: 'a'.repeat(101) });
+
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /company must be at most 100 characters/);
+});
+
 test('GET /api/applications lists all applications, newest first', async () => {
   await createApplication({ company: 'First', position: 'Dev' });
   await createApplication({ company: 'Second', position: 'Dev' });
