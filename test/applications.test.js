@@ -202,3 +202,70 @@ test('a deleted application no longer appears in the list', async () => {
 
   assert.deepEqual(list.map((a) => a.id), [kept.id]);
 });
+
+// ---------- Error cases ----------
+
+test('POST /api/applications returns 400 for an invalid url', async () => {
+  for (const url of ['not a url', 'javascript:alert(1)', 'ftp://example.com/job']) {
+    const res = await createApplication({ company: 'Acme', position: 'Dev', url });
+
+    assert.equal(res.status, 400, `url "${url}" should be rejected`);
+    assert.match((await res.json()).error, /url must be a valid http or https URL/);
+  }
+});
+
+test('POST /api/applications returns 400 for an invalid date', async () => {
+  for (const applied_date of ['2026-02-30', '27/11/2026', 'yesterday']) {
+    const res = await createApplication({ company: 'Acme', position: 'Dev', applied_date });
+
+    assert.equal(res.status, 400, `date "${applied_date}" should be rejected`);
+    assert.match((await res.json()).error, /applied_date must be a valid date/);
+  }
+});
+
+test('POST /api/applications returns 400 for an invalid status', async () => {
+  const res = await createApplication({ company: 'Acme', position: 'Dev', status: 'hired' });
+
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /status must be one of/);
+});
+
+test('POST /api/applications returns a JSON 400 for malformed JSON', async () => {
+  const res = await fetch(`${baseUrl}/api/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{"company": "Acme",',
+  });
+
+  assert.equal(res.status, 400);
+  assert.match(res.headers.get('content-type'), /application\/json/);
+  assert.equal((await res.json()).error, 'Invalid request body');
+});
+
+test('PATCH /api/applications/:id returns 400 for an empty body', async () => {
+  const created = await (await createApplication({ company: 'Acme', position: 'Dev' })).json();
+
+  const res = await updateApplication(created.id, {});
+
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /Provide at least one field to update/);
+});
+
+test('PATCH and DELETE return 404 for a non-numeric id', async () => {
+  const patch = await updateApplication('abc', { status: 'applied' });
+  assert.equal(patch.status, 404);
+  assert.match((await patch.json()).error, /not found/);
+
+  const del = await deleteApplication('abc');
+  assert.equal(del.status, 404);
+  assert.match((await del.json()).error, /not found/);
+});
+
+test('GET /health returns ok and the app version', async () => {
+  const res = await fetch(`${baseUrl}/health`);
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.status, 'ok');
+  assert.equal(body.version, require('../package.json').version);
+});
