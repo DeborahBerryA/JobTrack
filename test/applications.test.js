@@ -141,3 +141,34 @@ test('PATCH /api/applications/:id returns 404 for an unknown id', async () => {
   const body = await res.json();
   assert.match(body.error, /not found/);
 });
+
+function deleteApplication(id) {
+  return fetch(`${baseUrl}/api/applications/${id}`, { method: 'DELETE' });
+}
+
+test('DELETE /api/applications/:id deletes the application', async () => {
+  const created = await (await createApplication({ company: 'Acme', position: 'Dev' })).json();
+
+  const res = await deleteApplication(created.id);
+
+  assert.equal(res.status, 204);
+  assert.equal(await res.text(), '');
+});
+
+test('DELETE /api/applications/:id returns 404 for an unknown id', async () => {
+  const res = await deleteApplication(9999);
+
+  assert.equal(res.status, 404);
+  const body = await res.json();
+  assert.match(body.error, /not found/);
+});
+
+test('a deleted application no longer appears in the list', async () => {
+  const kept = await (await createApplication({ company: 'Kept', position: 'Dev' })).json();
+  const removed = await (await createApplication({ company: 'Removed', position: 'Dev' })).json();
+
+  await deleteApplication(removed.id);
+  const list = await (await fetch(`${baseUrl}/api/applications`)).json();
+
+  assert.deepEqual(list.map((a) => a.id), [kept.id]);
+});

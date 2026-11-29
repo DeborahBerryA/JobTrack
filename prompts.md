@@ -205,6 +205,57 @@ deleted.
 
 ---
 
+## #5 — User stories 3 and 4: update status and delete an application
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+User stories 3 and 4: update the status of an application and delete an
+application. Follow CLAUDE.md.
+
+Backend (src/):
+- PATCH /api/applications/:id: update the status (and optionally notes-free
+  fields company, position, url, applied_date). Validate the status against
+  the allowed list (to_apply, applied, interview, offer, rejected). Return
+  200 with the updated object, 400 if invalid, 404 if the id does not exist.
+- DELETE /api/applications/:id: delete the application. Return 204, or 404
+  if the id does not exist.
+
+Tests (node --test, in test/, temporary database only):
+- update status OK, update with invalid status (400), update unknown id
+  (404), delete OK, delete unknown id (404), and check that a deleted
+  application no longer appears in the list.
+
+Run npm test and fix any failure. Make two separate commits (one per user
+story) on develop, add entry #5 to prompts.md, and push.
+```
+
+**Result:** Claude added `PATCH /api/applications/:id` (commit `28494c2`) and
+`DELETE /api/applications/:id` (next commit) in `src/applications.js`, with
+the 6 requested tests. `npm test` passes 12/12 on the first run, and the
+temporary test folders are deleted after the run.
+
+**What worked / what was difficult:**
+
+- Worked: reusing the prompt structure from entry #4 (routes, status codes,
+  test list) gave the same result: all tests passed on the first try.
+- Worked: Claude reused the create validation for updates instead of writing
+  a second set of rules, so both routes accept and reject the same values.
+- Difficult: the phrase "notes-free fields" in my prompt was unclear. Claude
+  read it as "the other fields" (company, position, url, applied_date) and
+  there is no `notes` column. A clearer prompt would have avoided the guess.
+- Choices Claude made on its own: PATCH is a partial update (only the fields
+  sent are changed); an empty body returns 400; `company` and `position`
+  cannot be set to empty, while `url` and `applied_date` can be cleared with
+  `null` or `""`; a non-numeric id (e.g. `/api/applications/abc`) returns 404;
+  the id is checked before the body, so an unknown id gives 404 even if the
+  data is also invalid.
+- This entry is included in the second commit, like entry #4.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped

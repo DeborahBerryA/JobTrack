@@ -134,6 +134,18 @@ router.patch('/:id', (req, res) => {
   res.json(selectApplicationById.get(existing.id));
 });
 
+const deleteApplicationById = db.prepare('DELETE FROM applications WHERE id = ?');
+
+router.delete('/:id', (req, res) => {
+  const existing = findApplication(req.params.id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Application not found' });
+  }
+
+  deleteApplicationById.run(existing.id);
+  res.status(204).end();
+});
+
 router.post('/', (req, res) => {
   const { data, error } = validateApplication(req.body);
   if (error) {
