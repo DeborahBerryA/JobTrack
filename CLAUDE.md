@@ -52,6 +52,24 @@ with generative AI.
   `main`.
 - Deployment is done from `main`.
 
+## Deployment
+
+- **Platform:** Render, free web service, Docker runtime with the existing
+  `Dockerfile`, deployed from `main`. Settings are in `render.yaml` (a
+  Render Blueprint): health check `/health`, `DB_PATH=/app/data/jobtrack.db`,
+  `SEED_DEMO_DATA=true`. `PORT` is set by Render; the server listens on it
+  on `0.0.0.0`.
+- **Demo data:** with `SEED_DEMO_DATA=true`, 4 fake applications
+  (`... (demo)`) are inserted at startup when the database is empty. Off by
+  default; never active in tests (only `src/server.js` seeds).
+- **CI:** `.github/workflows/ci.yml` runs `npm ci` and `npm test` on every
+  push and pull request.
+- **Known limitation:** the free Render filesystem is ephemeral. The SQLite
+  database is lost on every restart or redeploy (and free services restart
+  after inactivity), so the deployed app is a demo, not a place to keep
+  real data. Keeping data would need a persistent disk (paid) or an
+  external database.
+
 ## Agents and skills
 
 Project-specific Claude Code helpers live in `.claude/`:
