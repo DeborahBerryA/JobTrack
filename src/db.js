@@ -14,7 +14,7 @@ db.exec(`
     company      TEXT NOT NULL,
     position     TEXT NOT NULL,
     url          TEXT,
-    status       TEXT NOT NULL DEFAULT 'applied',
+    status       TEXT NOT NULL DEFAULT 'to_apply',
     applied_date TEXT,
     created_at   TEXT NOT NULL DEFAULT (datetime('now'))
   )
