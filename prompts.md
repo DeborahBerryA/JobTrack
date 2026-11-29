@@ -440,6 +440,64 @@ as in entry #7. `npm test` still passes 12/12.
 
 ---
 
+## #9 — A code-reviewer agent and a /test skill
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Set up a specialized agent and a skill for this project, in the Claude Code
+project format (inside the .claude/ folder).
+
+1. A subagent "code-reviewer": reviews the changes since the last commit
+   for bugs, missing input validation, security issues (SQL injection,
+   XSS, secrets in code) and missing tests. It only reads and reports,
+   it never edits files. Short, prioritized report.
+
+2. A skill "/test": runs npm test, and if tests fail, summarizes each
+   failure in plain language with the likely cause and the file to look at.
+   If everything passes, it says so in one line.
+
+Create these files in the correct locations for the current Claude Code
+version, then use both once to prove they work: run /test, and ask the
+code-reviewer agent to review the project. Update CLAUDE.md with a short
+"Agents and skills" section explaining them. Add the next entry to
+prompts.md, commit on develop and push.
+```
+
+**Result:** Claude created `.claude/agents/code-reviewer.md` (tools limited
+to Read, Grep, Glob and Bash, with instructions to run only read-only
+commands) and `.claude/skills/test/SKILL.md` (Claude Code 2.1.332). Both were
+then run in a fresh Claude Code session from the project folder:
+
+- `/test` answered in one line: `All 12 tests pass.`
+- The `code-reviewer` agent reviewed the whole project and found no
+  high-priority issues: SQL uses prepared statements, user data goes in with
+  `textContent`, and there are no secrets in the repo. Medium findings: no
+  server-side length limit on text fields, `.dockerignore` does not exclude
+  `.env.*` files, and several error cases have no tests (invalid URL, date
+  and status, malformed JSON, empty PATCH body, non-numeric id, `/health`).
+  Low findings included `docker compose up` failing without a `.env` file,
+  `npm` as PID 1 in Docker, and no security headers. `git status` showed
+  that the agent did not change any file.
+
+`CLAUDE.md` now has an "Agents and skills" section.
+
+**What worked / what was difficult:**
+
+- Difficult: the new skill and agent could not be used in the session that
+  created them (`Unknown skill: test`, `Agent type 'code-reviewer' not
+  found`). Claude Code loads them when a session starts. Claude ran them in
+  a new non-interactive session instead (`claude -p "/test"`), which loaded
+  the `.claude/` folder (see Difficulties #9).
+- Worked: the reviewer found real, specific issues with file and line
+  numbers, without false alarms, and stayed read-only.
+- Not done yet: the review findings are not fixed. They are a good list for
+  the next prompts (validation limits and more tests first).
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
@@ -492,3 +550,12 @@ as in entry #7. `npm test` still passes 12/12.
    **Lesson:** I would check how a native package installs (prebuilt or
    compiled) before choosing a base image, and read the build log before
    guessing.
+
+9. **New agent and skill not available right away.** After creating
+   `.claude/agents/code-reviewer.md` and `.claude/skills/test/SKILL.md`,
+   the same Claude Code session answered `Unknown skill: test` and
+   `Agent type 'code-reviewer' not found`, because they are loaded when a
+   session starts. Running them in a new session (`claude -p "/test"`)
+   worked.
+   **Lesson:** I would restart Claude Code (or open a new session) after
+   adding an agent or a skill, before trying to use it.

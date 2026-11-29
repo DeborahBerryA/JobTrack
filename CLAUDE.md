@@ -29,6 +29,22 @@ with generative AI.
 - Work on the `develop` branch.
 - Never push directly to `main`; changes reach `main` through pull requests.
 
+## Agents and skills
+
+Project-specific Claude Code helpers live in `.claude/`:
+
+- **`code-reviewer` subagent** (`.claude/agents/code-reviewer.md`): reviews
+  the changes since the last commit (or the whole project when asked) for
+  bugs, missing input validation, security issues (SQL injection, XSS,
+  secrets) and missing tests. Read-only: it reports by priority and never
+  edits files. Use it before committing.
+- **`/test` skill** (`.claude/skills/test/SKILL.md`): runs `npm test`. If
+  everything passes, it says so in one line; otherwise it explains each
+  failure with the likely cause and the file to look at.
+
+New agents and skills are loaded when a Claude Code session starts, so
+restart the session after adding or renaming one.
+
 ## MVP user stories
 
 1. **Add** — As a user, I can add a job application (company, position, date, status).
