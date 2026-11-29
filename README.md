@@ -126,7 +126,7 @@ JobTrack stores its data in **SQLite, a file on disk**, and runs as a normal Exp
 
 **Known limitations of v0.1.0** (a shared public demo, no accounts):
 
-- Not deployed yet: no release on main, no Render service created.
+- Not deployed yet: no Render service created.
 - On the free Render plan the SQLite data is lost on every restart or redeploy, so the deployed app is a demo refilled with 4 fake applications.
 - No authentication: anyone with the URL can see and change all the data.
 - Open review findings in [`docs/code-review.md`](docs/code-review.md).
