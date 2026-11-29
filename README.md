@@ -47,7 +47,10 @@ Open <http://localhost:3000> (health check: `/health`). Stop with `Ctrl+C`; `doc
 
 **DevContainer:** open the folder in VS Code and run *Dev Containers: Reopen in Container*.
 
-**Live demo:** *to be added after the first deployment* (prepared for [Render](https://render.com) with [`render.yaml`](render.yaml), see section 5).
+**Live demo:** <https://jobtrack-m3p7.onrender.com> (deployed on [Render](https://render.com), free plan, from `main` with [`render.yaml`](render.yaml)). The free service sleeps after inactivity, so the first load can take about a minute. It is a shared public demo: see the limitations in section 5.
+
+![The public demo on Render](docs/deployed-app.png)
+*The public demo on Render*
 
 ![The JobTrack container running in Docker Desktop](docs/docker-running.png)
 
@@ -122,11 +125,10 @@ JobTrack stores its data in **SQLite, a file on disk**, and runs as a normal Exp
 
 ## 5. Status and next steps
 
-**What works:** the 4 MVP user stories and the dashboard through a validated REST API, automated tests locally and on GitHub Actions, Docker and a DevContainer configuration, and a Render blueprint with optional demo data.
+**What works:** the 4 MVP user stories and the dashboard through a validated REST API, automated tests locally and on GitHub Actions, Docker and a DevContainer configuration, and the app deployed on Render (free plan) from `main` with the `render.yaml` blueprint, with demo data.
 
 **Known limitations of v0.1.0** (a shared public demo, no accounts):
 
-- Not deployed yet: no Render service created.
 - On the free Render plan the SQLite data is lost on every restart or redeploy, so the deployed app is a demo refilled with 4 fake applications.
 - No authentication: anyone with the URL can see and change all the data.
 - Open review findings in [`docs/code-review.md`](docs/code-review.md).
@@ -136,7 +138,7 @@ JobTrack stores its data in **SQLite, a file on disk**, and runs as a normal Exp
 
 | Version | Content |
 |---|---|
-| **v0.1.0** (current) | MVP: 4 user stories, dashboard, tests, CI, Docker, deployment prepared (Render blueprint) |
+| **v0.1.0** (current) | MVP: 4 user stories, dashboard, tests, CI, Docker, public demo on Render |
 | v0.2.0 | Persistent data (hosted PostgreSQL or a paid Render disk), review findings fixed |
 | v0.3.0 | User accounts and authentication, so each user only sees their own applications |
 | v1.0.0 | Notes per application, follow-up reminders, CSV export, statistics |
