@@ -89,3 +89,47 @@ was created with the 7 columns, then stopped the server.
   `created_at` defaults to the current time; the server already serves
   `public/` as static files.
 - `npm test` runs but finds 0 tests for now.
+
+---
+
+## Difficulties and lessons learned
+
+1. **Claude Code install failed with EBUSY.** The Windows installer stopped
+   with `EBUSY: resource busy or locked` on the staging folder in
+   `.cache\claude`. I deleted the staging folder, reran the installer from a
+   normal (non-admin) PowerShell, and it worked.
+   **Lesson:** I would close other terminals and run the installer from a
+   normal PowerShell from the start, and clean the staging folder before
+   retrying.
+
+2. **`claude` command not found.** After the install, `C:\Users\HP\.local\bin`
+   was not in my PATH. I added it to the user PATH and restarted the terminal.
+   **Lesson:** I would check the install output for the install folder and
+   verify it is in the PATH before trying to run the command.
+
+3. **Claude Code needs a paid plan.** It is not included in the free Claude
+   plan, so I had to subscribe to Claude Pro, which I had not planned for.
+   **Lesson:** I would check the plan requirements and budget for them before
+   starting the project.
+
+4. **Auto mode did not ask before creating files.** Claude Code ran in auto
+   mode by default, so it created files without asking for permission. I had
+   to review the results myself.
+   **Lesson:** I would check the permission mode at the start of the session
+   and review every diff before committing.
+
+5. **Claude added fields on its own.** In the "Add" user story, Claude added
+   company, position, date and status without being asked. I reviewed them
+   before designing the database.
+   **Lesson:** I would list the exact fields in the prompt so the AI does not
+   have to guess.
+
+6. **I changed the planned order.** I built the project skeleton before
+   Docker, because the Dockerfile needs a `package.json`.
+   **Lesson:** I would map the dependencies between steps before fixing the
+   order of the plan.
+
+7. **Line ending warnings (LF to CRLF).** Git on Windows warned that LF would
+   be replaced by CRLF. I ignored it because it does not affect the files.
+   **Lesson:** I would add a `.gitattributes` file at the start of the project
+   to set line endings once and avoid the warnings.
