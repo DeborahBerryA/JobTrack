@@ -146,6 +146,65 @@ stopped everything while keeping the volume.
 
 ---
 
+## #4 — User stories 1 and 2: add and list/filter applications
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+User stories 1 and 2: add an application and list/filter applications.
+Follow CLAUDE.md.
+
+Backend (src/):
+- POST /api/applications: create an application (company and position
+  required, url, status and applied_date optional). Default status is
+  "to_apply". Allowed statuses: to_apply, applied, interview, offer,
+  rejected. Return 201 with the created object, or 400 with a clear error
+  message if the data is invalid.
+- GET /api/applications: list all applications, newest first, with an
+  optional ?status= filter. Return 400 if the status is not allowed.
+- Separate the app from the server start (src/app.js exports the Express
+  app, src/server.js starts it) so it can be tested.
+
+Tests (node --test, in test/):
+- create a valid application, create with missing company (400),
+  list all, filter by status, filter with an invalid status (400).
+- Tests must use a temporary database, never the real one.
+
+Run npm test and fix any failure. Make two separate commits (one per user
+story) on develop, add entry #4 to prompts.md, and push.
+```
+
+**Result:** Claude split the app into `src/app.js` (Express app) and
+`src/server.js` (starts it), and put the routes in `src/applications.js`.
+Commit `15b6ea5` adds `POST /api/applications` with validation and its tests;
+the next commit adds `GET /api/applications` with the `?status=` filter and
+its tests. `npm test` passes 6/6 on the first run. Claude also checked that
+the real database still had 0 rows and that the temporary test folders were
+deleted.
+
+**What worked / what was difficult:**
+
+- Worked: a precise prompt (exact routes, status codes, statuses, test list)
+  gave code that passed all tests on the first try.
+- Worked: asking for "a temporary database, never the real one". The tests
+  set `DB_PATH` to a temp folder before loading the app, and one test checks
+  that this is the database in use.
+- Choices Claude made on its own: `url` must be a valid http/https URL and
+  `applied_date` must be a real date in `YYYY-MM-DD` format (both return 400
+  otherwise); text fields are trimmed; malformed JSON returns a JSON 400
+  error instead of an HTML page; the table is emptied before each test so
+  tests do not depend on each other; the schema default status changed from
+  `applied` to `to_apply`.
+- To watch: the schema change only applies to new databases (`CREATE TABLE IF
+  NOT EXISTS` does not modify an existing table). This is fine because the
+  API always sets the status itself.
+- "Two separate commits" was followed for the code; this entry is included in
+  the second commit.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped

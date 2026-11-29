@@ -70,3 +70,35 @@ test('POST /api/applications returns 400 when company is missing', async () => {
   const body = await res.json();
   assert.match(body.error, /company is required/);
 });
+
+test('GET /api/applications lists all applications, newest first', async () => {
+  await createApplication({ company: 'First', position: 'Dev' });
+  await createApplication({ company: 'Second', position: 'Dev' });
+
+  const res = await fetch(`${baseUrl}/api/applications`);
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.map((a) => a.company), ['Second', 'First']);
+});
+
+test('GET /api/applications?status= filters by status', async () => {
+  await createApplication({ company: 'A', position: 'Dev', status: 'applied' });
+  await createApplication({ company: 'B', position: 'Dev', status: 'interview' });
+  await createApplication({ company: 'C', position: 'Dev', status: 'applied' });
+
+  const res = await fetch(`${baseUrl}/api/applications?status=applied`);
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.map((a) => a.company), ['C', 'A']);
+  assert.ok(body.every((a) => a.status === 'applied'));
+});
+
+test('GET /api/applications returns 400 for an invalid status', async () => {
+  const res = await fetch(`${baseUrl}/api/applications?status=hired`);
+
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.match(body.error, /status must be one of/);
+});

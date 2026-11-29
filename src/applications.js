@@ -74,6 +74,25 @@ const insertApplication = db.prepare(`
   VALUES (@company, @position, @url, @status, @applied_date)
 `);
 const selectApplicationById = db.prepare('SELECT * FROM applications WHERE id = ?');
+// id breaks ties when several rows share the same created_at second
+const selectAllApplications = db.prepare(
+  'SELECT * FROM applications ORDER BY created_at DESC, id DESC'
+);
+const selectApplicationsByStatus = db.prepare(
+  'SELECT * FROM applications WHERE status = ? ORDER BY created_at DESC, id DESC'
+);
+
+router.get('/', (req, res) => {
+  const { status } = req.query;
+
+  if (status === undefined) {
+    return res.json(selectAllApplications.all());
+  }
+  if (!STATUSES.includes(status)) {
+    return res.status(400).json({ error: `status must be one of: ${STATUSES.join(', ')}` });
+  }
+  res.json(selectApplicationsByStatus.all(status));
+});
 
 router.post('/', (req, res) => {
   const { data, error } = validateApplication(req.body);
