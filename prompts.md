@@ -922,6 +922,86 @@ develop with --no-ff, push and add the prompts.md entry.
 
 ---
 
+## #16 — Release check for v0.1.0
+
+**Date:** 2026-11-29
+
+**Prompt (1/2):**
+
+```
+Prepare the release v0.1.0 of JobTrack. Do NOT merge into main yet.
+
+1. Check that the 4 MVP user stories are implemented and tested.
+2. Check that there are no secrets or personal data in the repository
+   or its history: .env and *.db files must not be tracked, no API keys
+   or passwords, and the screenshots in docs/ must only show fake data.
+3. Run the whole test suite.
+4. Check that every file and image linked from README.md exists.
+5. Since main will contain the release, update the README clone
+   instructions to a plain "git clone" and remove the note saying the
+   code is only on develop. Do this on a docs/release-readme branch from
+   develop, with Conventional Commits, merge into develop with --no-ff
+   and push develop. Keep the "Not deployed yet" limitation, it is still
+   true.
+
+Then give me a short report (what passed, anything to fix) and the exact
+git commands to merge develop into main with --no-ff, using the message
+"chore(release): publish MVP v0.1.0", then tag v0.1.0 and push main and
+the tag. Wait for my approval before running them.
+```
+
+**Prompt (2/2), after Claude's report:**
+
+```
+The screenshots contain only fake demo data, so that point is fine. Fix
+the wording issues you found in the README as you suggested, add the
+prompts.md entry for this release check on develop first, keep the
+Co-Authored-By line on the merge commit, then run the release commands
+(merge develop into main, tag v0.1.0, push main and the tag) and switch
+back to develop. Afterwards tell me the state of main and the tag.
+```
+
+**Result of the check:**
+
+- **User stories:** all 4 are implemented and tested. Add has 10 tests,
+  list/filter 3, update status 6, and delete 3.
+- **Tests:** 28/28 passing.
+- **Secrets:** no `.env`, `.db` or `.sqlite` file is tracked or was ever in
+  the history (only `.env.example`, with no real values). A scan of the full
+  history found no API key, password, token or private key.
+- **README links:** all 8 linked files and images exist.
+- **README for the release:** plain `git clone` instead of
+  `git clone -b develop`, and the "code is on `develop`" note removed
+  (`docs: use a plain git clone in README for the release`).
+- **Merge path:** `main` (initial commit only) is an ancestor of `develop`,
+  so the release merge has no conflicts.
+
+**Points Claude raised, and my decisions:**
+
+- **Screenshots:** they show real company names (Ubisoft, Decathlon, ...),
+  not "(demo)" entries, and only I could say whether the data was fake. I
+  confirmed it is fake demo data.
+- **Emails:** my personal email addresses are in the commit metadata
+  (normal for Git, already public). Rewriting history was not recommended;
+  for future commits I can use my GitHub "noreply" address.
+- **Wording:** "Not deployed yet: no release on main, ..." would become half
+  false after the release. It was changed to "Not deployed yet: no Render
+  service created."
+
+**What worked / what was difficult:**
+
+- Worked: a checklist release prompt with "wait for my approval before
+  running" the commands that change `main`. The irreversible part (merge,
+  tag, push) only happened after I had read the report.
+- Worked: the check looked at the whole Git history, not only the current
+  files, because a secret removed later would still be in old commits.
+- Difficult: some checks cannot be automated. Only I know whether the
+  screenshot data is fake, so Claude asked instead of guessing.
+- Next, approved: merge `develop` into `main` with `--no-ff` ("chore(release):
+  publish MVP v0.1.0"), tag `v0.1.0`, push `main` and the tag.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
