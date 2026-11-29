@@ -498,6 +498,82 @@ then run in a fresh Claude Code session from the project folder:
 
 ---
 
+## #10 — Review-then-fix loop
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Fix the Medium findings from the code-reviewer report, plus one Low one.
+Follow CLAUDE.md. One commit per fix.
+
+1. Add server-side length limits (company and position max 100 characters,
+   url max 2048, status from the allowed list only) and return 400 with a
+   clear message when exceeded.
+2. Update .dockerignore to exclude .env.* files too.
+3. Add tests for the missing error cases: invalid url, invalid date,
+   invalid status, malformed JSON, empty PATCH body, non-numeric id, and
+   GET /health.
+4. Make "docker compose up" work on a fresh copy without a .env file
+   (the .env should be optional, with sensible defaults).
+
+Run npm test until everything is green. Add the next entry to prompts.md
+describing this review-then-fix loop (what the reviewer found, what was
+fixed), commit on develop and push.
+```
+
+**The loop:**
+
+1. **Review (entry #9).** The `code-reviewer` agent found no High issues and
+   three Medium ones: no server-side length limits, `.dockerignore` not
+   excluding `.env.*`, and missing tests for error cases. One of its Low
+   findings was that `docker compose up` failed without a `.env` file.
+2. **Fix (this entry), one commit per fix:**
+   - `a8b728b`: company and position are limited to 100 characters and the url
+     to 2048, on POST and PATCH, with a clear 400 message. Status was
+     already limited to the allowed list. The form's `maxlength` now
+     matches the server. 3 new tests.
+   - `77fa1ac`: `.dockerignore` excludes `.env.*`.
+   - `a752eaa`: 7 new tests: invalid url (including `javascript:`), invalid date
+     (`2026-02-30`), invalid status, malformed JSON, empty PATCH body,
+     non-numeric id (PATCH and DELETE), and `GET /health`.
+   - `0c7ab6f`: `.env` is optional in `docker-compose.yml`; the host port
+     defaults to 3000 (`${PORT:-3000}`), and `PORT` and `DB_PATH` are fixed
+     inside the container so the database always stays on the volume.
+3. **Check.** `npm test` went from 12 to 22 tests, all passing (the `/test`
+   skill was used during the work). Claude cloned the repo into a temporary
+   folder (a fresh copy with no `.env`), added a dummy `.env.local`, and ran
+   `docker compose up --build`: `/health` answered, the database was on the
+   volume, and no `.env*` file was in the image. The test containers, volume
+   and clone were deleted afterwards.
+4. **Re-review.** The `code-reviewer` agent reviewed the 4 commits: all fixes
+   correct and complete, no new High or Medium issue. Three Low notes:
+   - Rows saved with the old, longer browser limits (200 characters) would
+     now fail on edit. Claude checked my real database: 0 of 5 rows are
+     over the new limits.
+   - `env_file` with `required: false` needs Docker Compose 2.24 or newer.
+     I have v5.6.1, so this only matters for other machines.
+   - Two edge tests could be added (a url of exactly 2048 characters,
+     PATCH limits for position and url).
+
+**What worked / what was difficult:**
+
+- Worked: separating review and fix. The reviewer only reports, I choose
+  what to fix, and a second review checks the fixes. Each fix is a small
+  commit that is easy to read and to revert.
+- Worked: the new tests passed on the first run, which means the code
+  already handled these cases. They now protect that behavior from future
+  changes.
+- Worked: testing "fresh copy without `.env`" on a real `git clone`
+  instead of guessing; it also proved the `.dockerignore` fix.
+- Difficult: my `npm start` server was using port 3000, so the Docker check
+  ran on port 3200. The default (3000) was checked with `docker compose
+  config` instead of a real run.
+- Not done: the three Low notes from the re-review.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
