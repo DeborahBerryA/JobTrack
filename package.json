@@ -1,0 +1,19 @@
+{
+  "name": "jobtrack",
+  "version": "0.1.0",
+  "description": "A simple job application tracker",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  }
+}

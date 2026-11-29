@@ -41,3 +41,51 @@ requested sections and no other files. After confirmation, it was committed on
 - Note: Claude added fields on its own to the "Add" user story (company,
   position, date, status). They were reasonable but were not part of the
   prompt. They should be reviewed before building the data model.
+
+---
+
+## #2 — Project skeleton
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Step 1 only: create the project skeleton for JobTrack. Follow CLAUDE.md.
+
+- package.json with scripts start, dev and test (use node --test for tests
+  and node --watch for dev)
+- src/server.js: Express app with a GET /health route returning {"status":"ok"},
+  reading PORT from the environment (default 3000)
+- src/db.js: SQLite with better-sqlite3, creating the table applications
+  (id, company, position, url, status, applied_date, created_at) if it
+  does not exist; DB path from DB_PATH (default ./data/jobtrack.db)
+- public/index.html: an empty page with the title "JobTrack"
+- .env.example with PORT=3000 and DB_PATH=./data/jobtrack.db
+- Make sure .gitignore ignores node_modules, .env, data/ and *.db
+
+Do not code the features yet. Run npm install, start the server once to
+check that /health works, then stop it. Add entry #2 to prompts.md, then
+commit everything on develop with a clear message and push.
+```
+
+**Result:** Claude created `package.json`, `src/server.js`, `src/db.js`,
+`public/index.html` and `.env.example`, and added `data/` and `*.db` to
+`.gitignore` (`node_modules` and `.env` were already ignored). It installed
+`express` 5 and `better-sqlite3`, started the server once, got
+`{"status":"ok"}` from `GET /health`, checked that the `applications` table
+was created with the 7 columns, then stopped the server.
+
+**What worked / what was difficult:**
+
+- Worked: the step-by-step scope ("Step 1 only", "do not code the features
+  yet") kept the change small and easy to review.
+- Worked: verifying `/health` and the table directly, instead of assuming the
+  code was right.
+- Choices Claude made on its own: the `start` and `dev` scripts load `.env`
+  with Node's built-in `--env-file-if-exists` (no `dotenv` package, needs Node
+  22.9+); `db.js` creates the `data/` folder if missing; `company`, `position`
+  and `status` are `NOT NULL`, `status` defaults to `applied`, and
+  `created_at` defaults to the current time; the server already serves
+  `public/` as static files.
+- `npm test` runs but finds 0 tests for now.
