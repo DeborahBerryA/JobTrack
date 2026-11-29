@@ -4,7 +4,80 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JobTrack</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="container">
+    <header class="page-header">
+      <h1>JobTrack</h1>
+      <p class="subtitle">Keep track of your job applications.</p>
+    </header>
+
+    <div id="error" class="alert" role="alert" hidden>
+      <span id="error-message"></span>
+      <button type="button" id="error-close" class="alert-close" aria-label="Dismiss error">&times;</button>
+    </div>
+
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">Add an application</h2>
+      <form id="add-form" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            <span>Company <span class="required" aria-hidden="true">*</span></span>
+            <input type="text" name="company" required maxlength="200" autocomplete="organization">
+          </label>
+          <label class="field">
+            <span>Position <span class="required" aria-hidden="true">*</span></span>
+            <input type="text" name="position" required maxlength="200">
+          </label>
+          <label class="field">
+            <span>Job offer URL</span>
+            <input type="url" name="url" placeholder="https://" maxlength="2000">
+          </label>
+          <label class="field">
+            <span>Applied date</span>
+            <input type="date" name="applied_date">
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select name="status" id="add-status"></select>
+          </label>
+          <div class="field field-submit">
+            <button type="submit" class="button button-primary">Add application</button>
+          </div>
+        </div>
+        <p id="form-message" class="form-message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-title">
+      <div class="list-header">
+        <h2 id="list-title">Applications <span id="count" class="count"></span></h2>
+        <label class="filter">
+          <span>Status</span>
+          <select id="status-filter"></select>
+        </label>
+      </div>
+
+      <p id="loading" class="muted">Loading…</p>
+      <p id="empty" class="empty" hidden></p>
+
+      <table id="table" class="table" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Company</th>
+            <th scope="col">Position</th>
+            <th scope="col">Offer</th>
+            <th scope="col">Applied</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
 </body>
 </html>

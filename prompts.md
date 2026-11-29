@@ -256,6 +256,66 @@ temporary test folders are deleted after the run.
 
 ---
 
+## #6 — Frontend
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Build the frontend for JobTrack in public/ (plain HTML, CSS and JavaScript,
+no framework, no build step). It must use the existing API. Follow CLAUDE.md.
+
+Files: public/index.html, public/style.css, public/app.js.
+
+Features:
+- A form to add an application: company (required), position (required),
+  url, applied date, status (default "to_apply").
+- A table listing the applications: company, position, link to the offer,
+  date, status, and actions. Newest first.
+- A status filter above the table (All, To apply, Applied, Interview,
+  Offer, Rejected) that calls GET /api/applications?status=.
+- A dropdown in each row to change the status (PATCH), saved immediately.
+- A delete button in each row with a confirmation step (DELETE).
+- Show a colored badge for each status, an empty state message when there
+  are no applications, and a clear error message if an API call fails.
+- Clean, simple design: centered layout, readable typography, responsive
+  on mobile. Escape all user text when inserting it in the page (no
+  innerHTML with raw user data).
+
+Then run the app (npm start), check that GET / and /api/applications
+respond, and run npm test. Make one commit for the frontend on develop,
+add entry #6 to prompts.md, and push.
+```
+
+**Result:** Claude wrote `public/index.html`, `public/style.css` and
+`public/app.js` with all the requested features. With `npm start`, `GET /`,
+`/style.css`, `/app.js` and `/api/applications` returned 200 (and
+`?status=bad` returned 400). `npm test` still passes 12/12.
+
+**What worked / what was difficult:**
+
+- Worked: listing every feature in the prompt gave a complete first version
+  in one step.
+- Worked: the security rule "no innerHTML with raw user data" was followed.
+  All user text goes through `textContent`, and the offer link is only
+  created for `http`/`https` URLs, so a `javascript:` link cannot be injected.
+- Limit: Claude checked the server responses but did not click through the
+  page in a real browser, and did not add data to the real database. The
+  page still needs a manual test (add, filter, change status, delete, mobile
+  width).
+- Choices Claude made on its own: the delete confirmation is inline ("Delete?"
+  then "Yes, delete" / "Cancel") instead of a browser `confirm()` pop-up; if
+  a status change no longer matches the active filter, the list reloads so
+  the row disappears; on a failed status change the dropdown goes back to
+  the old value; the form checks required fields and the URL before calling
+  the API; the page has a dark mode that follows the system setting; on
+  mobile each table row becomes a card.
+- The commit contains both the frontend and this entry, to keep "one commit
+  for the frontend".
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
