@@ -1002,6 +1002,79 @@ back to develop. Afterwards tell me the state of main and the tag.
 
 ---
 
+## #17 — Deployment on Render and live demo in the README
+
+**Date:** 2026-11-29
+
+**What I did myself:** after the v0.1.0 release (`main` at `a117f61`, tag
+`v0.1.0`), I created the service in my Render account from the
+`render.yaml` blueprint on `main` (free plan). The app is live at
+<https://jobtrack-m3p7.onrender.com>. I took the screenshot
+`docs/deployed-app.png`.
+
+**Prompt:**
+
+```
+The app is now deployed on Render at https://jobtrack-m3p7.onrender.com
+(free plan, deployed from main through render.yaml). Update the README and
+prompts.md to match, and only state what is true.
+
+README:
+- Section 3: replace "to be added after the first deployment" with the
+  live demo URL, and add the image docs/deployed-app.png with the caption
+  "The public demo on Render".
+- Section 5: in "What works", say the app is deployed on Render (free
+  plan). Remove the limitation "Not deployed yet". Keep the other
+  limitations: ephemeral data, no authentication (anyone with the URL can
+  see and change the data), open review findings.
+- The first load after inactivity can take about a minute because the
+  free service sleeps: mention it next to the URL.
+
+prompts.md: add the next entry for the deployment on Render, and add to
+the Difficulties section: Render asked for a credit card to verify my
+identity even for the free plan (a temporary $1 authorization), and I
+first landed on the workspace upgrade page by mistake and did not change
+my Hobby plan.
+
+Use a docs/readme-live branch from develop, Conventional Commits, merge
+into develop with --no-ff and push develop. Then show me the commands to
+merge develop into main with the message "chore(release): add live demo
+URL to the README", and wait for my approval before running them.
+```
+
+**Result:**
+
+- **Live check:** before writing anything, Claude checked the live app:
+  - `/health` returned `{"status":"ok","version":"0.1.0"}` and the home page
+    loaded.
+  - `/api/applications` returned the 4 demo applications plus one entry
+    added after startup ("Amazon"). That shows the "anyone can change the
+    data" limitation in practice.
+  - Claude also looked at `docs/deployed-app.png` before committing it: it
+    shows the live URL and demo data only.
+- **README:**
+  - The live URL replaces "to be added", with the note about the
+    one-minute first load after inactivity.
+  - The screenshot is added, with the caption "The public demo on Render".
+  - "What works" now says the app is deployed on Render (free plan).
+  - "Not deployed yet" is removed; the other limitations are kept.
+  - The current row of the roadmap no longer says "deployment prepared"
+    but "public demo on Render".
+- Committed as `docs: add live demo URL and screenshot to README` on
+  `docs/readme-live`, merged into `develop` with `--no-ff`.
+
+**What worked / what was difficult:**
+
+- Worked: "only state what is true". Claude checked the live URL and the
+  screenshot instead of copying my description, and it found one more
+  outdated phrase that I had not listed (the roadmap row).
+- Difficult: creating the Render account (see Difficulties #12).
+- Note: my request answered in about a second because the service was
+  awake. The one-minute delay only happens after a period of inactivity,
+  when the free service is asleep.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
@@ -1087,3 +1160,11 @@ back to develop. Afterwards tell me the state of main and the tag.
     **Lesson:** I would check the hosting plan's storage before choosing
     SQLite for a deployed app. Keeping data would need a paid persistent
     disk or an external database (e.g. a hosted PostgreSQL).
+
+12. **Render account setup.** Render asked for a credit card to verify my
+    identity, even for the free plan (a temporary $1 authorization). I also
+    first landed on the workspace upgrade page by mistake. I did not change
+    anything there and kept my Hobby plan.
+    **Lesson:** I would expect a card check even on free hosting plans, and
+    read each page carefully before confirming anything during sign-up, so
+    as not to upgrade to a paid plan by mistake.
