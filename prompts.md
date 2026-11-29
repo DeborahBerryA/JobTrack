@@ -92,6 +92,60 @@ was created with the 7 columns, then stopped the server.
 
 ---
 
+## #3 — Docker and DevContainer
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Step 2: containerize JobTrack and add a DevContainer. Follow CLAUDE.md.
+
+- Dockerfile: based on node:22-slim (not alpine, better-sqlite3 needs to
+  compile or download native binaries), install dependencies with npm ci,
+  copy the source, expose port 3000, run "npm start"
+- .dockerignore: node_modules, .git, .env, data, *.db
+- docker-compose.yml: one service "app", build from the Dockerfile, map
+  port 3000, load variables from .env, mount a named volume for the data
+  folder so the SQLite database survives restarts
+- .devcontainer/devcontainer.json: use the Node 22 image, forward port
+  3000, run "npm install" after creation, and install the VS Code
+  extensions for ESLint and Docker
+- Copy .env.example to .env locally if it does not exist (do not commit .env)
+
+Then check that it works: run "docker compose up --build -d", call
+http://localhost:3000/health, then run "docker compose down". If something
+fails, fix it and tell me what went wrong.
+
+Add entry #3 to prompts.md (and any problem you hit to the Difficulties
+section), then commit on develop and push.
+```
+
+**Result:** Claude created `Dockerfile`, `.dockerignore`, `docker-compose.yml`
+and `.devcontainer/devcontainer.json`, and copied `.env.example` to `.env`
+(ignored by Git, not committed). The first `docker compose up --build` failed
+(see Difficulties #8). After the fix, the container started,
+`GET /health` returned `{"status":"ok"}`, the database was created in
+`/app/data` on the named volume `jobtrack-data`, and `docker compose down`
+stopped everything while keeping the volume.
+
+**What worked / what was difficult:**
+
+- Difficult: the first build failed because `better-sqlite3` had to be
+  compiled and the slim image has no build tools. Claude read the build log,
+  found the cause and switched to a two-stage Dockerfile.
+- Worked: asking Claude to run the check itself and fix what fails, instead
+  of only writing the files.
+- Choices Claude made on its own: the app runs as the non-root `node` user;
+  `NODE_ENV=production` is set in the image; the DevContainer keeps
+  `node_modules` in a Linux volume so the Windows build of `better-sqlite3`
+  is not reused inside the container.
+- The container logs `.env not found. Continuing without it.` This is
+  harmless: `.env` is excluded from the image on purpose and the variables
+  come from `env_file` in `docker-compose.yml`.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
@@ -133,3 +187,14 @@ was created with the 7 columns, then stopped the server.
    be replaced by CRLF. I ignored it because it does not affect the files.
    **Lesson:** I would add a `.gitattributes` file at the start of the project
    to set line endings once and avoid the warnings.
+
+8. **Docker build failed on `better-sqlite3`.** `npm ci` stopped with
+   `gyp ERR! find Python`. I expected `node:22-slim` to download a prebuilt
+   binary, but `better-sqlite3` 13 has no download step and always compiles
+   with `node-gyp`, and the slim image has no Python or C++ compiler. The fix
+   was a two-stage Dockerfile: a build stage that installs `python3`, `make`
+   and `g++` and runs `npm ci`, then a slim final image that only copies
+   `node_modules`.
+   **Lesson:** I would check how a native package installs (prebuilt or
+   compiled) before choosing a base image, and read the build log before
+   guessing.
