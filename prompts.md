@@ -631,6 +631,87 @@ the release rule). The change was committed as
 
 ---
 
+## #12 — Prepare deployment on Render
+
+**Date:** 2026-11-29
+
+**Prompt (1/2):**
+
+```
+I want to prepare JobTrack for deployment on Render (free web service).
+
+Acceptance criteria:
+- The server listens on the PORT given by the platform and on 0.0.0.0,
+  and creates the data folder at startup if it does not exist.
+- When SEED_DEMO_DATA=true and the database is empty at startup, 4 demo
+  applications (clearly fake companies) are inserted. Off by default and
+  never active during tests.
+- A GitHub Actions workflow .github/workflows/ci.yml runs npm ci and
+  npm test on every push and pull request.
+- CLAUDE.md has a short "Deployment" section, including the known
+  limitation: the free Render filesystem is ephemeral, so SQLite data is
+  lost on restart or redeploy.
+
+Create a feature/deployment branch from develop. Before writing any code,
+explain your plan and which files you will touch, and wait for my approval.
+Follow CLAUDE.md. Run the whole test suite at the end. Then commit with
+Conventional Commits, push the branch, merge it into develop with
+--no-ff and push develop. Add the next entry to prompts.md (including the
+ephemeral filesystem limitation in the Difficulties section).
+```
+
+**Prompt (2/2), after Claude's plan:**
+
+```
+approved. Yes, add a render.yaml: free web service, Docker runtime using
+the existing Dockerfile, health check path /health, production branch
+main, and env variables PORT is left to Render, DB_PATH pointing to a
+writable folder, SEED_DEMO_DATA=true. No secrets in the file. Add it as
+its own commit (chore: add render blueprint) and mention it in the
+Deployment section of CLAUDE.md.
+```
+
+**Result:** Claude created `feature/deployment`, presented a plan (files,
+commits, checks) and waited for approval, following the new rule in
+`CLAUDE.md`. It noticed that the data folder was already created at startup
+by `src/db.js`, so it only added a test for it. Commits on the branch:
+
+- `feat: listen on 0.0.0.0 and the platform port` (`src/server.js`)
+- `feat: seed demo data when SEED_DEMO_DATA is true`: new `src/seed.js`
+  (4 fake companies ending in "(demo)", inserted in one transaction only
+  when the table is empty), called from `src/server.js` only;
+  `SEED_DEMO_DATA=false` in `.env.example`; new `test/seed.test.js`
+- `chore: add GitHub Actions CI workflow` (`.github/workflows/ci.yml`)
+- `chore: add render blueprint` (`render.yaml`: free Docker web service from
+  `main`, `/health`, `DB_PATH=/app/data/jobtrack.db`, `SEED_DEMO_DATA=true`,
+  no `PORT`, no secrets)
+- `docs: add deployment section to CLAUDE.md`
+
+Checks: the whole suite passes (28 tests). The real server was started twice
+on a temporary database with `SEED_DEMO_DATA=true`: it listened on
+`0.0.0.0`, created the missing data folder, inserted 4 demo rows the first
+time and none the second time. The Docker image was run with Render's
+settings (`PORT=10000` and the `render.yaml` variables): `/health` answered
+and the demo data appeared.
+
+**What worked / what was difficult:**
+
+- Worked: "plan first, wait for approval". I could add the `render.yaml`
+  request before any code was written, instead of asking for a change
+  afterwards.
+- Worked: acceptance criteria made the goal testable. A test proves that
+  loading the app with `SEED_DEMO_DATA=true` does not seed, so the flag can
+  never affect the tests.
+- Difficult: the free Render filesystem is ephemeral (see Difficulties #11).
+  Demo data hides the problem for visitors, but real data cannot be kept.
+- Limit: the GitHub CLI (`gh`) is not installed, so Claude could not read
+  the CI result. I have to check the **Actions** tab on GitHub. The Render
+  service itself must be created from my Render account (New > Blueprint).
+- Choice Claude made on its own: the CI workflow uses the `chore:` type,
+  because `ci:` is not in the list of types in `CLAUDE.md`.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
@@ -704,3 +785,15 @@ the release rule). The change was committed as
     **Lesson:** I would write the full Git workflow and commit format in
     `CLAUDE.md` at the very start, before the first feature, so the AI
     follows it from the first commit.
+
+11. **Ephemeral filesystem on the free Render plan.** The free web service
+    has no persistent disk: the SQLite file in `/app/data` is deleted on
+    every restart or redeploy, and free services also stop after a period
+    of inactivity. Everything users add to the deployed app is eventually
+    lost. I chose to accept it for this course project: the deployed app is
+    a demo, refilled with 4 fake applications at each start
+    (`SEED_DEMO_DATA=true`), and the limitation is documented in
+    `CLAUDE.md`.
+    **Lesson:** I would check the hosting plan's storage before choosing
+    SQLite for a deployed app. Keeping data would need a paid persistent
+    disk or an external database (e.g. a hosted PostgreSQL).

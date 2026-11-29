@@ -1,0 +1,19 @@
+# Render Blueprint for JobTrack (https://render.com/docs/blueprint-spec)
+# No secrets here: only public settings. PORT is set by Render itself.
+services:
+  - type: web
+    name: jobtrack
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # /app/data is created in the image and owned by the "node" user.
+      # On the free plan this folder is ephemeral: data is lost on restart.
+      - key: DB_PATH
+        value: /app/data/jobtrack.db
+      # Refill the empty database with demo data after each restart
+      - key: SEED_DEMO_DATA
+        value: "true"
