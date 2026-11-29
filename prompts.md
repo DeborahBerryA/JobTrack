@@ -768,6 +768,93 @@ project`, merged it into `develop` with `--no-ff` and pushed `develop`.
 
 ---
 
+## #14 — Write the README
+
+**Date:** 2026-11-29
+
+**Prompt (1/2):**
+
+```
+I want to write the project README.md for JobTrack. It is the main
+document graded in my course, so it must tell the real story of the
+project, honestly.
+
+Use exactly these 5 sections:
+1. What it is: the problem, who it is for, and the minimum moment of value,
+   in one clear sentence. Include docs/screenshot.png.
+2. Features: the 4 MVP user stories (add, list/filter, update status,
+   delete) plus the edit/search/stats of the dashboard, and a Backlog
+   (notes per application, follow-up reminders, authentication, CSV
+   export, statistics).
+3. How to run it: requirements, .env.example and its variables, how to
+   start it with Docker (docker compose up), with the DevContainer, how
+   to run the tests, and the deployed URL (write "to be added after the
+   first deployment" for now, do not invent one). Include
+   docs/docker-running.png.
+4. How it was built with AI: the workflow (main/develop/feature branches,
+   Conventional Commits), CLAUDE.md, the code-reviewer agent and /test
+   skill, one real prompt from prompts.md with its result, the review
+   then fix loop, what went well and what was hard (summarize the
+   Difficulties section of prompts.md, including that the first steps were
+   done directly on develop). Explain why Render and not Vercel: SQLite
+   needs a persistent file system that serverless does not provide.
+   Also reference docs/ci-passing.png as proof that the GitHub Actions
+   CI passes.
+5. Status and next steps: what works, what does not (free Render
+   filesystem is ephemeral so data can be lost on restart), and the
+   natural next step (a persistent database or a paid disk).
+
+Base everything on the real repository (code, tests, CLAUDE.md,
+prompts.md, git log). Do not invent features, numbers or URLs. Only
+reference image files that exist in docs/. Instructions must work on a
+clean machine.
+
+Create a docs/readme branch from develop. Before writing, show me a short
+plan and wait for my approval. Then commit with Conventional Commits,
+merge into develop with --no-ff and push develop. Add the next entry to
+prompts.md.
+```
+
+**Prompt (2/2), after Claude's plan:**
+
+```
+approved. Feature prompt #12 (the deployment prompt) as the main example
+in section 4, with its result and the CI proof. Mention prompt #4 briefly
+as an example of the early, less structured stage, to show how the method
+evolved.
+```
+
+**Result:** Claude read the repository first (README, test count, commit
+count, `prompts.md` headings and Difficulties) and proposed a plan section
+by section, with the real numbers it would use and two open questions. After
+my approval, it wrote `README.md` with exactly the 5 sections, used prompt #12
+as the main example (full prompt, result, CI screenshot) and prompt #4 as the
+early stage, checked that every local link and image exists, then committed
+`docs: write project README` on `docs/readme`, merged into `develop` with
+`--no-ff` and pushed.
+
+**What worked / what was difficult:**
+
+- Worked: "base everything on the real repository" plus a plan first. The
+  plan listed every number (28 tests, 13 prompt entries, 11 difficulties)
+  and its source, so I could check it before any text was written.
+- Difficult: "instructions must work on a clean machine" found two real
+  problems that I had not seen:
+  - a plain `git clone` gives `main`, which still has only the initial
+    commit (no release yet), so the README says to clone `develop` until
+    the first release;
+  - running without Docker needs C/C++ build tools, because
+    `better-sqlite3` compiles during `npm install` (the same cause as
+    Difficulty #8). The README recommends Docker or the DevContainer.
+- Honest limits written in the README: no public URL yet, no
+  authentication, data lost on Render's free plan, open review findings,
+  and the DevContainer never opened in VS Code during the project.
+- Choices Claude made on its own: the commit count was left out of the
+  README because it changes with every commit; the README explains the
+  `PORT` variable for both `npm start` and Docker Compose.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
