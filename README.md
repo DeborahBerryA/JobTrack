@@ -151,8 +151,8 @@ service, Docker) with the blueprint [`render.yaml`](render.yaml); see
 ## 4. How it was built with AI
 
 JobTrack was built step by step with **Claude Code**. Every important prompt
-is logged in [`prompts.md`](prompts.md) (13 entries) with its result and what
-worked or was difficult.
+is logged in [`prompts.md`](prompts.md), with its result and what worked or
+was difficult.
 
 ### Workflow
 
