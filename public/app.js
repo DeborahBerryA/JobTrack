@@ -9,19 +9,80 @@ const STATUSES = [
   { value: 'rejected', label: 'Rejected' },
 ];
 
-const elements = {
-  error: document.getElementById('error'),
-  errorMessage: document.getElementById('error-message'),
-  errorClose: document.getElementById('error-close'),
-  form: document.getElementById('add-form'),
-  formMessage: document.getElementById('form-message'),
-  addStatus: document.getElementById('add-status'),
-  filter: document.getElementById('status-filter'),
-  count: document.getElementById('count'),
-  loading: document.getElementById('loading'),
-  empty: document.getElementById('empty'),
-  table: document.getElementById('table'),
-  rows: document.getElementById('rows'),
+const VIEWS = {
+  overview: {
+    name: 'Overview',
+    title: 'My applications',
+    subtitle: 'Your next opportunity starts here.',
+    showStats: true,
+  },
+  applications: {
+    name: 'Applications',
+    title: 'Applications',
+    subtitle: 'All your applications in one place.',
+    showStats: false,
+  },
+  interviews: {
+    name: 'Interviews',
+    title: 'Interviews',
+    subtitle: 'Applications at the interview stage.',
+    showStats: false,
+    status: 'interview',
+  },
+};
+
+// Static icons (no user data)
+const ICONS = {
+  edit: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  delete: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  link: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V13H3V5h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+const state = {
+  applications: [],
+  view: 'overview',
+  statusFilter: '',
+  search: '',
+  editing: null, // application being edited, or null when adding
+  deleting: null, // application waiting for delete confirmation
+};
+
+const $ = (id) => document.getElementById(id);
+
+const el = {
+  navItems: document.querySelectorAll('.nav-item'),
+  breadcrumb: $('breadcrumb-current'),
+  title: $('page-title'),
+  subtitle: $('page-subtitle'),
+  newButton: $('new-button'),
+  error: $('error'),
+  errorMessage: $('error-message'),
+  errorClose: $('error-close'),
+  stats: $('stats'),
+  statTotal: $('stat-total'),
+  statApplied: $('stat-applied'),
+  statInterview: $('stat-interview'),
+  statOffer: $('stat-offer'),
+  filterWrap: $('filter-wrap'),
+  filter: $('status-filter'),
+  search: $('search'),
+  loading: $('loading'),
+  table: $('table'),
+  rows: $('rows'),
+  empty: $('empty'),
+  showing: $('showing'),
+  formDialog: $('form-dialog'),
+  form: $('app-form'),
+  formTitle: $('form-title'),
+  formStatus: $('form-status'),
+  formError: $('form-error'),
+  formCancel: $('form-cancel'),
+  formSubmit: $('form-submit'),
+  deleteDialog: $('delete-dialog'),
+  deleteText: $('delete-text'),
+  deleteError: $('delete-error'),
+  deleteCancel: $('delete-cancel'),
+  deleteConfirm: $('delete-confirm'),
 };
 
 // ---------- API ----------
@@ -58,7 +119,7 @@ function statusLabel(value) {
   return status ? status.label : value;
 }
 
-function createStatusOptions(select, { includeAll = false } = {}) {
+function fillStatusOptions(select, { includeAll = false } = {}) {
   if (includeAll) select.append(new Option('All', ''));
   for (const status of STATUSES) {
     select.append(new Option(status.label, status.value));
@@ -69,11 +130,11 @@ function formatDate(isoDate) {
   if (!isoDate) return '—';
   const date = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return isoDate;
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString('en-US', {
     timeZone: 'UTC',
-    year: 'numeric',
     month: 'short',
     day: 'numeric',
+    year: 'numeric',
   });
 }
 
@@ -86,248 +147,328 @@ function isSafeUrl(value) {
   }
 }
 
+function avatarColor(name) {
+  let sum = 0;
+  for (const char of name) sum += char.codePointAt(0);
+  return sum % 5;
+}
+
+function icon(name) {
+  const template = document.createElement('template');
+  template.innerHTML = ICONS[name]; // static markup only
+  return template.content.firstChild;
+}
+
 function showError(message) {
-  elements.errorMessage.textContent = message;
-  elements.error.hidden = false;
+  el.errorMessage.textContent = message;
+  el.error.hidden = false;
 }
 
 function clearError() {
-  elements.error.hidden = true;
-  elements.errorMessage.textContent = '';
-}
-
-function createBadge(status) {
-  const badge = document.createElement('span');
-  badge.className = `badge badge-${status}`;
-  badge.textContent = statusLabel(status);
-  return badge;
-}
-
-function createCell(label, content) {
-  const cell = document.createElement('td');
-  cell.dataset.label = label;
-  if (content instanceof Node) {
-    cell.append(content);
-  } else {
-    cell.textContent = content;
-  }
-  return cell;
-}
-
-function createButton(text, className, onClick) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = className;
-  button.textContent = text;
-  button.addEventListener('click', onClick);
-  return button;
+  el.error.hidden = true;
+  el.errorMessage.textContent = '';
 }
 
 // ---------- Rendering ----------
 
-function renderList(applications) {
-  elements.loading.hidden = true;
-  elements.rows.replaceChildren();
+function render() {
+  const view = VIEWS[state.view];
 
-  const filter = elements.filter.value;
-  elements.count.textContent = `(${applications.length})`;
-
-  if (applications.length === 0) {
-    elements.table.hidden = true;
-    elements.empty.hidden = false;
-    elements.empty.textContent = filter
-      ? `No applications with the status "${statusLabel(filter)}".`
-      : 'No applications yet. Add your first one above.';
-    return;
+  // Header and navigation
+  el.breadcrumb.textContent = view.name;
+  el.title.textContent = view.title;
+  el.subtitle.textContent = view.subtitle;
+  document.title = `${view.name} · JobTrack`;
+  for (const item of el.navItems) {
+    if (item.dataset.view === state.view) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   }
 
-  elements.empty.hidden = true;
-  elements.table.hidden = false;
-  for (const application of applications) {
-    elements.rows.append(createRow(application));
+  // Stats always count every application
+  const count = (status) => state.applications.filter((a) => a.status === status).length;
+  el.stats.hidden = !view.showStats;
+  el.statTotal.textContent = state.applications.length;
+  el.statApplied.textContent = count('applied');
+  el.statInterview.textContent = count('interview');
+  el.statOffer.textContent = count('offer');
+
+  // The Interviews view has a fixed status, so its filter is hidden
+  el.filterWrap.hidden = Boolean(view.status);
+
+  const inView = view.status
+    ? state.applications.filter((a) => a.status === view.status)
+    : state.applications;
+
+  const query = state.search.trim().toLowerCase();
+  const visible = inView.filter((a) => {
+    if (!view.status && state.statusFilter && a.status !== state.statusFilter) return false;
+    if (!query) return true;
+    return a.company.toLowerCase().includes(query) || a.position.toLowerCase().includes(query);
+  });
+
+  el.rows.replaceChildren(...visible.map(createRow));
+  el.table.hidden = visible.length === 0;
+  el.empty.hidden = visible.length > 0;
+  if (visible.length === 0) {
+    el.empty.textContent = emptyMessage(inView.length);
   }
+
+  const noun = inView.length === 1 ? 'application' : 'applications';
+  el.showing.textContent = `Showing ${visible.length} of ${inView.length} ${noun}`;
+}
+
+function emptyMessage(totalInView) {
+  if (state.applications.length === 0) {
+    return 'No applications yet. Click "+ New application" to add your first one.';
+  }
+  if (state.view === 'interviews' && totalInView === 0) {
+    return 'No interviews yet. Change an application to "Interview" to see it here.';
+  }
+  return 'No applications match your search or filter.';
 }
 
 function createRow(application) {
   const row = document.createElement('tr');
 
-  const company = createCell('Company', application.company);
-  company.classList.add('company');
+  // Company / position with initial avatar
+  const avatar = document.createElement('span');
+  avatar.className = `avatar avatar-${avatarColor(application.company)}`;
+  avatar.textContent = Array.from(application.company)[0].toUpperCase();
+  avatar.setAttribute('aria-hidden', 'true');
 
-  let offer = '—';
+  const name = document.createElement('div');
+  name.className = 'company-name';
+  name.append(document.createTextNode(application.company));
   if (application.url && isSafeUrl(application.url)) {
-    offer = document.createElement('a');
-    offer.href = application.url;
-    offer.target = '_blank';
-    offer.rel = 'noopener noreferrer';
-    offer.textContent = 'View offer';
+    const link = document.createElement('a');
+    link.className = 'offer-link';
+    link.href = application.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.title = 'Open the job offer';
+    link.setAttribute('aria-label', `Open the job offer for ${application.company}`);
+    link.append(icon('link'));
+    name.append(link);
   }
 
-  const statusCell = createCell('Status', createBadge(application.status));
+  const position = document.createElement('div');
+  position.className = 'position';
+  position.textContent = application.position;
 
-  row.append(
-    company,
-    createCell('Position', application.position),
-    createCell('Offer', offer),
-    createCell('Applied', formatDate(application.applied_date)),
-    statusCell,
-    createCell('Actions', createActions(application, statusCell)),
-  );
+  const text = document.createElement('div');
+  text.append(name, position);
+
+  const companyCell = document.createElement('div');
+  companyCell.className = 'company-cell';
+  companyCell.append(avatar, text);
+
+  // Date
+  const dateCell = document.createElement('td');
+  dateCell.className = 'date-cell';
+  dateCell.textContent = formatDate(application.applied_date);
+
+  // Status badge
+  const badge = document.createElement('span');
+  badge.className = `badge badge-${application.status}`;
+  badge.textContent = statusLabel(application.status);
+
+  // Actions
+  const label = `${application.company} – ${application.position}`;
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'icon-button';
+  edit.title = 'Edit';
+  edit.setAttribute('aria-label', `Edit ${label}`);
+  edit.append(icon('edit'));
+  edit.addEventListener('click', () => openForm(application));
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'icon-button icon-button-danger';
+  remove.title = 'Delete';
+  remove.setAttribute('aria-label', `Delete ${label}`);
+  remove.append(icon('delete'));
+  remove.addEventListener('click', () => openDelete(application));
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  actions.append(edit, remove);
+
+  const cell = (content) => {
+    const td = document.createElement('td');
+    td.append(content);
+    return td;
+  };
+  row.append(cell(companyCell), dateCell, cell(badge), cell(actions));
   return row;
 }
 
-function createActions(application, statusCell) {
-  const actions = document.createElement('div');
-  actions.className = 'actions';
-
-  const select = document.createElement('select');
-  select.setAttribute('aria-label', `Change status for ${application.company}`);
-  createStatusOptions(select);
-  select.value = application.status;
-  select.addEventListener('change', () => changeStatus(application, select, statusCell));
-
-  const deleteButton = createButton('Delete', 'button button-small button-danger', () =>
-    askDeleteConfirmation(application, actions, select, deleteButton),
-  );
-
-  actions.append(select, deleteButton);
-  return actions;
-}
-
-// Two-step delete: the Delete button is replaced by "Delete?" Yes / Cancel
-function askDeleteConfirmation(application, actions, select, deleteButton) {
-  const text = document.createElement('span');
-  text.className = 'confirm-text';
-  text.textContent = 'Delete?';
-
-  const cancel = createButton('Cancel', 'button button-small', () => {
-    actions.replaceChildren(select, deleteButton);
-    deleteButton.focus();
-  });
-  const confirm = createButton('Yes, delete', 'button button-small button-danger-solid', async () => {
-    confirm.disabled = true;
-    cancel.disabled = true;
-    try {
-      await api(`/api/applications/${application.id}`, { method: 'DELETE' });
-      clearError();
-      await loadApplications();
-    } catch (error) {
-      showError(`Could not delete the application: ${error.message}`);
-      actions.replaceChildren(select, deleteButton);
-    }
-  });
-
-  actions.replaceChildren(text, confirm, cancel);
-  cancel.focus();
-}
-
-// ---------- Actions ----------
+// ---------- Data ----------
 
 async function loadApplications() {
-  const status = elements.filter.value;
-  const query = status ? `?status=${encodeURIComponent(status)}` : '';
   try {
-    const applications = await api(`/api/applications${query}`);
-    renderList(applications);
+    state.applications = await api('/api/applications');
+    clearError();
   } catch (error) {
-    elements.loading.hidden = true;
     showError(`Could not load the applications: ${error.message}`);
+  } finally {
+    el.loading.hidden = true;
+    render();
   }
 }
 
-async function changeStatus(application, select, statusCell) {
-  const previous = application.status;
-  const next = select.value;
-  select.disabled = true;
+// ---------- Add / edit modal ----------
 
-  try {
-    const updated = await api(`/api/applications/${application.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: next }),
-    });
-    clearError();
-    application.status = updated.status;
+function openForm(application = null) {
+  state.editing = application;
+  const form = el.form;
+  form.reset();
+  for (const input of form.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
+  el.formError.textContent = '';
 
-    // With a filter active, the row may no longer belong in the list
-    if (elements.filter.value && elements.filter.value !== updated.status) {
-      await loadApplications();
-      return;
-    }
-    statusCell.replaceChildren(createBadge(updated.status));
-  } catch (error) {
-    select.value = previous;
-    showError(`Could not update the status: ${error.message}`);
-  } finally {
-    select.disabled = false;
+  if (application) {
+    el.formTitle.textContent = 'Edit application';
+    el.formSubmit.textContent = 'Save changes';
+    form.elements.company.value = application.company;
+    form.elements.position.value = application.position;
+    form.elements.url.value = application.url || '';
+    form.elements.applied_date.value = application.applied_date || '';
+    form.elements.status.value = application.status;
+  } else {
+    el.formTitle.textContent = 'New application';
+    el.formSubmit.textContent = 'Add application';
+    form.elements.status.value = 'to_apply';
   }
+
+  el.formDialog.showModal();
+  form.elements.company.focus();
 }
 
 function validateForm(form) {
-  let valid = true;
+  let missing = false;
   for (const name of ['company', 'position']) {
     const input = form.elements[name];
     const empty = input.value.trim() === '';
     input.setAttribute('aria-invalid', String(empty));
-    if (empty) valid = false;
+    if (empty) missing = true;
   }
   const url = form.elements.url;
   const badUrl = url.value.trim() !== '' && !isSafeUrl(url.value.trim());
   url.setAttribute('aria-invalid', String(badUrl));
 
-  if (!valid) return 'Company and position are required.';
+  if (missing) return 'Company and position are required.';
   if (badUrl) return 'The URL must start with http:// or https://.';
   return null;
 }
 
-async function addApplication(event) {
+async function submitForm(event) {
   event.preventDefault();
-  const form = elements.form;
-  const message = elements.formMessage;
+  const form = el.form;
 
   const invalid = validateForm(form);
   if (invalid) {
-    message.textContent = invalid;
-    message.classList.add('is-error');
+    el.formError.textContent = invalid;
+    form.querySelector('[aria-invalid="true"]').focus();
     return;
   }
 
+  // Empty url / date are sent as "" so that editing can clear them
   const body = {
     company: form.elements.company.value.trim(),
     position: form.elements.position.value.trim(),
+    url: form.elements.url.value.trim(),
+    applied_date: form.elements.applied_date.value,
     status: form.elements.status.value,
   };
-  if (form.elements.url.value.trim()) body.url = form.elements.url.value.trim();
-  if (form.elements.applied_date.value) body.applied_date = form.elements.applied_date.value;
 
-  const submit = form.querySelector('button[type="submit"]');
-  submit.disabled = true;
-  message.classList.remove('is-error');
-  message.textContent = 'Saving…';
-
+  el.formSubmit.disabled = true;
+  el.formError.textContent = '';
   try {
-    const created = await api('/api/applications', { method: 'POST', body: JSON.stringify(body) });
-    clearError();
-    form.reset();
-    elements.addStatus.value = 'to_apply';
-    message.textContent = `Added ${created.company} – ${created.position}.`;
-    form.elements.company.focus();
+    if (state.editing) {
+      await api(`/api/applications/${state.editing.id}`, { method: 'PATCH', body: JSON.stringify(body) });
+    } else {
+      await api('/api/applications', { method: 'POST', body: JSON.stringify(body) });
+    }
+    el.formDialog.close();
     await loadApplications();
   } catch (error) {
-    message.textContent = '';
-    showError(`Could not add the application: ${error.message}`);
+    el.formError.textContent = `Could not save the application: ${error.message}`;
   } finally {
-    submit.disabled = false;
+    el.formSubmit.disabled = false;
   }
+}
+
+// ---------- Delete confirmation ----------
+
+function openDelete(application) {
+  state.deleting = application;
+  el.deleteText.textContent =
+    `${application.company} – ${application.position} will be permanently deleted.`;
+  el.deleteError.textContent = '';
+  el.deleteDialog.showModal();
+  el.deleteCancel.focus();
+}
+
+async function confirmDelete() {
+  el.deleteConfirm.disabled = true;
+  el.deleteError.textContent = '';
+  try {
+    await api(`/api/applications/${state.deleting.id}`, { method: 'DELETE' });
+    el.deleteDialog.close();
+    await loadApplications();
+  } catch (error) {
+    el.deleteError.textContent = `Could not delete the application: ${error.message}`;
+  } finally {
+    el.deleteConfirm.disabled = false;
+  }
+}
+
+// ---------- Views ----------
+
+function viewFromHash() {
+  const name = location.hash.slice(1);
+  return Object.hasOwn(VIEWS, name) ? name : 'overview';
+}
+
+function changeView() {
+  state.view = viewFromHash();
+  render();
+}
+
+// Close a dialog when clicking on its backdrop (outside the dialog box)
+function closeOnBackdrop(dialog) {
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    const outside =
+      event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom;
+    if (outside) dialog.close();
+  });
 }
 
 // ---------- Start ----------
 
-createStatusOptions(elements.addStatus);
-elements.addStatus.value = 'to_apply';
-createStatusOptions(elements.filter, { includeAll: true });
+fillStatusOptions(el.filter, { includeAll: true });
+fillStatusOptions(el.formStatus);
 
-elements.form.addEventListener('submit', addApplication);
-elements.filter.addEventListener('change', loadApplications);
-elements.errorClose.addEventListener('click', clearError);
+el.newButton.addEventListener('click', () => openForm());
+el.form.addEventListener('submit', submitForm);
+el.formCancel.addEventListener('click', () => el.formDialog.close());
+el.deleteCancel.addEventListener('click', () => el.deleteDialog.close());
+el.deleteConfirm.addEventListener('click', confirmDelete);
+el.errorClose.addEventListener('click', clearError);
+el.filter.addEventListener('change', () => {
+  state.statusFilter = el.filter.value;
+  render();
+});
+el.search.addEventListener('input', () => {
+  state.search = el.search.value;
+  render();
+});
+window.addEventListener('hashchange', changeView);
+closeOnBackdrop(el.formDialog);
+closeOnBackdrop(el.deleteDialog);
 
+state.view = viewFromHash();
 loadApplications();

@@ -7,76 +7,154 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="container">
-    <header class="page-header">
-      <h1>JobTrack</h1>
-      <p class="subtitle">Keep track of your job applications.</p>
-    </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">J</span>
+        <span class="brand-name">JobTrack<span class="brand-dot">.</span></span>
+      </div>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav" aria-label="Main">
+        <a href="#overview" class="nav-item" data-view="overview">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="#applications" class="nav-item" data-view="applications">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h6M5 8.5h6M5 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Applications</span>
+        </a>
+        <a href="#interviews" class="nav-item" data-view="interviews">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Interviews</span>
+        </a>
+      </nav>
+    </aside>
 
-    <div id="error" class="alert" role="alert" hidden>
-      <span id="error-message"></span>
-      <button type="button" id="error-close" class="alert-close" aria-label="Dismiss error">&times;</button>
-    </div>
-
-    <section class="card" aria-labelledby="add-title">
-      <h2 id="add-title">Add an application</h2>
-      <form id="add-form" novalidate>
-        <div class="form-grid">
-          <label class="field">
-            <span>Company <span class="required" aria-hidden="true">*</span></span>
-            <input type="text" name="company" required maxlength="200" autocomplete="organization">
-          </label>
-          <label class="field">
-            <span>Position <span class="required" aria-hidden="true">*</span></span>
-            <input type="text" name="position" required maxlength="200">
-          </label>
-          <label class="field">
-            <span>Job offer URL</span>
-            <input type="url" name="url" placeholder="https://" maxlength="2000">
-          </label>
-          <label class="field">
-            <span>Applied date</span>
-            <input type="date" name="applied_date">
-          </label>
-          <label class="field">
-            <span>Status</span>
-            <select name="status" id="add-status"></select>
-          </label>
-          <div class="field field-submit">
-            <button type="submit" class="button button-primary">Add application</button>
-          </div>
+    <main class="main">
+      <header class="page-header">
+        <div>
+          <p class="breadcrumb">Workspace / <span id="breadcrumb-current">Overview</span></p>
+          <h1 id="page-title">My applications</h1>
+          <p id="page-subtitle" class="subtitle">Your next opportunity starts here.</p>
         </div>
-        <p id="form-message" class="form-message" aria-live="polite"></p>
-      </form>
-    </section>
+        <button type="button" id="new-button" class="button button-primary">+ New application</button>
+      </header>
 
-    <section class="card" aria-labelledby="list-title">
-      <div class="list-header">
-        <h2 id="list-title">Applications <span id="count" class="count"></span></h2>
-        <label class="filter">
-          <span>Status</span>
-          <select id="status-filter"></select>
-        </label>
+      <div id="error" class="alert" role="alert" hidden>
+        <span id="error-message"></span>
+        <button type="button" id="error-close" class="alert-close" aria-label="Dismiss error">&times;</button>
       </div>
 
-      <p id="loading" class="muted">Loading…</p>
-      <p id="empty" class="empty" hidden></p>
+      <section id="stats" class="stats" aria-label="Statistics">
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-total" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h6M5 8.5h6M5 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <p class="stat-value" id="stat-total">0</p>
+          <p class="stat-label">Total applications</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-applied" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <p class="stat-value" id="stat-applied">0</p>
+          <p class="stat-label">Applied</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-interview" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3h2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <p class="stat-value" id="stat-interview">0</p>
+          <p class="stat-label">Interviews</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-offer" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <p class="stat-value" id="stat-offer">0</p>
+          <p class="stat-label">Offers</p>
+        </article>
+      </section>
 
-      <table id="table" class="table" hidden>
-        <thead>
-          <tr>
-            <th scope="col">Company</th>
-            <th scope="col">Position</th>
-            <th scope="col">Offer</th>
-            <th scope="col">Applied</th>
-            <th scope="col">Status</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </section>
-  </main>
+      <section class="card history" aria-labelledby="history-title">
+        <div class="history-header">
+          <div>
+            <h2 id="history-title">Application history</h2>
+            <p class="muted">Manage your career opportunities.</p>
+          </div>
+          <label id="filter-wrap" class="filter">
+            <span class="visually-hidden">Filter by status</span>
+            <select id="status-filter"></select>
+          </label>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="search" id="search" placeholder="Search applications..." aria-label="Search by company or position" autocomplete="off">
+        </div>
+
+        <p id="loading" class="muted loading">Loading…</p>
+
+        <table id="table" class="table" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Company / Position</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+
+        <p id="empty" class="empty" hidden></p>
+        <p id="showing" class="showing" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="form-dialog" class="dialog" aria-labelledby="form-title">
+    <form id="app-form" novalidate>
+      <h2 id="form-title">New application</h2>
+      <div class="form-grid">
+        <label class="field">
+          <span>Company <span class="required" aria-hidden="true">*</span></span>
+          <input type="text" name="company" required maxlength="200" autocomplete="organization">
+        </label>
+        <label class="field">
+          <span>Position <span class="required" aria-hidden="true">*</span></span>
+          <input type="text" name="position" required maxlength="200">
+        </label>
+        <label class="field field-wide">
+          <span>Job offer URL</span>
+          <input type="url" name="url" placeholder="https://" maxlength="2000">
+        </label>
+        <label class="field">
+          <span>Applied date</span>
+          <input type="date" name="applied_date">
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select name="status" id="form-status"></select>
+        </label>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="form-cancel" class="button">Cancel</button>
+        <button type="submit" id="form-submit" class="button button-primary">Add application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="dialog dialog-small" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete application?</h2>
+    <p id="delete-text" class="muted"></p>
+    <p id="delete-error" class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" id="delete-cancel" class="button">Cancel</button>
+      <button type="button" id="delete-confirm" class="button button-danger">Delete</button>
+    </div>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

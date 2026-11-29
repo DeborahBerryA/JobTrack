@@ -316,6 +316,82 @@ add entry #6 to prompts.md, and push.
 
 ---
 
+## #7 — Redesign from a mockup
+
+**Date:** 2026-11-29
+
+**Prompt:**
+
+```
+Redesign the JobTrack frontend to match the mockup in docs/mockup.png.
+Read the image first. Keep the existing API and do not change the backend
+or the tests. Plain HTML, CSS and JavaScript only, no framework.
+Follow CLAUDE.md.
+
+Layout:
+- Dark sidebar on the left with the JobTrack logo and three items:
+  Overview (all applications + stats), Applications (all applications),
+  Interviews (only applications with status "interview"). Clicking an item
+  switches the view without reloading the page.
+- Header with a title, a subtitle and a "+ New application" button.
+- Four stat cards computed from the data: Total applications, Applied,
+  Interviews, Offers.
+- "Application history" card with a status filter, a search box (filters
+  by company or position as the user types), and a table: company/position
+  with a colored initial avatar, date, status badge, and action buttons.
+- Footer line "Showing X of Y applications".
+
+Features (all through the existing API):
+- "+ New application" opens a modal form (company and position required,
+  url, applied date, status). Close with Escape or a Cancel button.
+- Edit button opens the same modal pre-filled and saves with PATCH,
+  including changing the status.
+- Delete button with a confirmation step.
+- Empty state message, error messages for failed calls, responsive layout
+  (sidebar collapses on small screens).
+- Escape all user text when inserting it in the page.
+
+Run the app and check it works, run npm test, add the next entry to
+prompts.md, commit on develop with a clear message and push.
+```
+
+**Result:** Claude read `docs/mockup.png` and rewrote `public/index.html`,
+`public/style.css` and `public/app.js`. The backend and tests were not
+touched (`npm test` still 12/12). To check the result without touching my
+real database, Claude started a second server on port 3100 with a temporary
+database, created sample applications through the API (POST, PATCH with the
+same body as the edit modal, DELETE), then took screenshots with headless
+Microsoft Edge and compared them to the mockup. The temporary server and
+database were deleted afterwards.
+
+**What worked / what was difficult:**
+
+- Worked: giving Claude an image of the target design. It read the mockup
+  and reproduced the layout, colors, avatars, badges and icon buttons.
+- Worked: screenshots as a check. Claude could see the page instead of only
+  checking that the server answered. A sample company named
+  `<img src=x onerror=alert(1)>` was displayed as plain text, which confirms
+  that user text is escaped.
+- Difficult: the first mobile screenshot looked cut off on the right. The
+  cause was the tool, not the page: headless Edge does not make windows
+  narrower than about 500px. Claude rechecked at a real 375px width inside
+  an iframe, and the layout fit.
+- Limit: screenshots do not click. Opening and closing the modal (Escape,
+  Cancel), editing, deleting, search and filter were not clicked through in a
+  real browser and still need a manual test.
+- Choices Claude made on its own: the views use URL hashes (`#overview`,
+  `#applications`, `#interviews`), so the browser back button works; the
+  page loads all applications once and filters by status and search in the
+  browser (the stat cards need the full list anyway), instead of calling
+  `?status=` on each change; the stat cards only show on Overview; the
+  status filter is hidden on Interviews; a small link icon next to the
+  company opens the job offer (the mockup has no offer column); delete
+  confirmation is a small modal; clicking outside a modal also closes it;
+  the old dark mode was removed because the mockup is light only.
+- `docs/mockup.png` is committed with this change so the README can show it.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
