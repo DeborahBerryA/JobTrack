@@ -855,6 +855,73 @@ early stage, checked that every local link and image exists, then committed
 
 ---
 
+## #15 — Condensed README, checked against the repo
+
+**Date:** 2026-11-29
+
+**Prompts:**
+
+```
+I replaced README.md with a shorter version. Check that every file and
+image it links to exists, and that nothing in it contradicts the repo.
+Then commit it on a docs/readme-condensed branch from develop with a
+Conventional Commits message, merge into develop with --no-ff and push
+develop. Add the next entry to prompts.md.
+```
+
+```
+Change the README to match the app: use version 0.1.0 everywhere (the
+header line, the Roadmap table with v0.1.0 current, v0.2.0 persistent
+data and review findings fixed, v0.3.0 authentication, v1.0.0 notes,
+reminders, CSV export and statistics, and "Known limitations of v0.1.0").
+Do not bump package.json. Also apply your two suggestions: say
+"deployment prepared (Render blueprint)" in the What works row, and add
+one line to the limitations: "Not deployed yet: no release on main, no
+Render service created." Also add the image docs/new-application-modal.png
+in section 2, right after the user stories table, with the alt text: The
+"New application" form. Then commit on docs/readme-condensed, merge into
+develop with --no-ff, push and add the prompts.md entry.
+```
+
+**Result:**
+
+- First attempt: the README on disk was still the committed long version
+  (`git status` clean), because my shorter version had not been saved yet.
+  Claude did not commit anything and asked me to save it.
+- After saving: all linked files and images existed and the 5 sections were
+  kept, but Claude found three contradictions with the repo:
+  - the README said "Version 1.0" while `package.json`, the sidebar footer
+    and `/health` say `0.1.0`;
+  - the roadmap listed a "demo deployment" in the current version, while
+    nothing is deployed (`main` has only the initial commit);
+  - the "not deployed yet" limitation had disappeared.
+
+  Claude did not fix them on its own, because the text was mine. It
+  proposed options and waited for my decision.
+- Second prompt: version 0.1.0 everywhere, with a roadmap v0.1.0 → v0.2.0
+  → v0.3.0 → v1.0.0. The current row says "deployment prepared (Render
+  blueprint)", the "Not deployed yet" line was added to the limitations,
+  and `docs/new-application-modal.png` was added after the user stories
+  table. All 8 linked files exist.
+- Committed as `docs: condense README and align version with the app` on
+  `docs/readme-condensed`, merged into `develop` with `--no-ff`, pushed.
+
+**What worked / what was difficult:**
+
+- Worked: asking the AI to check my own text against the repo. It found a
+  version number that the app contradicts, which a reader could easily
+  notice in the running app.
+- Worked: when the text is mine, the AI proposed fixes and let me decide
+  (keep 0.1.0 instead of bumping `package.json`), instead of rewriting it.
+- Difficult: I said the file was replaced before saving it. Checking
+  `git status` first avoided committing the old version under a new
+  message.
+- My "What works row" was applied to the current (v0.1.0) row of the
+  Roadmap table, where "demo deployment" was. The "What works" paragraph
+  already said "a Render blueprint".
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
