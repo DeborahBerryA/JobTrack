@@ -712,6 +712,62 @@ and the demo data appeared.
 
 ---
 
+## #13 — Full code review saved as a document
+
+**Date:** 2026-11-29
+
+**Prompts:**
+
+```
+Use the code-reviewer agent to review the whole project, and show me its
+full report with the High, Medium and Low findings.
+```
+
+```
+Use the code-reviewer agent to review the whole project, then save its
+full report (High, Medium and Low findings) in docs/code-review.md, with
+today's date and a short title. Use a docs/code-review branch from
+develop, commit with Conventional Commits, merge into develop with
+--no-ff and push develop. Add the next entry to prompts.md.
+```
+
+**Result:** The `code-reviewer` agent reviewed the whole project at
+`d739839` (after the deployment work): no High findings, 4 Medium, 7 Low,
+and 28/28 tests passing. Claude saved the full report in
+`docs/code-review.md` (title, date, reviewed version, scope, what was
+checked and clean, then one table per priority) on the `docs/code-review`
+branch, committed it as `docs: add code review report for the whole
+project`, merged it into `develop` with `--no-ff` and pushed `develop`.
+
+- **Clean:** SQL (parameters only), XSS (`textContent` only), secrets,
+  demo data seeding, PORT, CI and the Render blueprint.
+- **Medium (all missing tests):** PATCH clearing `url` / `applied_date` and
+  changing several fields; PATCH validation errors (url, date, null or empty
+  company/position); a non-object body, a body without the JSON
+  `Content-Type`, a missing `position`; a PATCH with only unknown fields.
+- **Low:** a generic error message for every 4xx; the server always on
+  `0.0.0.0`, so `npm start` on my computer is reachable from my local
+  network; the public demo has no login; no clean shutdown in Docker; test
+  and doc files copied into the image; no Docker health check or restart
+  policy; CI runs twice for pull requests.
+
+**What worked / what was difficult:**
+
+- Worked: a saved, dated report is a to-do list for the next fixes and a
+  proof of review for the course, instead of a message lost in the terminal.
+- Worked: the agent also listed what it checked and found clean, which is
+  as useful as the problems.
+- Choice Claude made on its own: the second prompt asked for the same review
+  as the first one, a few minutes later, with no code change in between.
+  Claude saved that report instead of running the agent a second time on
+  identical code.
+- Note: my four screenshots in `docs/` (`ci-passing.png`,
+  `docker-running.png`, `new-application-modal.png`, `screenshot.png`) are
+  not tracked by Git and were not included in this commit.
+- Not done: none of the findings is fixed yet.
+
+---
+
 ## Difficulties and lessons learned
 
 1. **Claude Code install failed with EBUSY.** The Windows installer stopped
