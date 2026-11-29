@@ -2,9 +2,16 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      # Host port from PORT (shell or .env), 3000 by default
+      - "${PORT:-3000}:3000"
+    # .env is optional: a fresh clone works without it
     env_file:
-      - .env
+      - path: .env
+        required: false
+    # Fixed inside the container so the database is always on the volume
+    environment:
+      PORT: "3000"
+      DB_PATH: /app/data/jobtrack.db
     volumes:
       - jobtrack-data:/app/data
 
